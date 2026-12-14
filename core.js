@@ -1,0 +1,272 @@
+// Nephalim Gate • shared tabletop, browser and simulation rules
+const Game=(()=>{
+const suits=['Attack','Defense','Magic','Scavenge','Movement','Summoning'];
+const colors=['#ff7971','#78b7ff','#62dda5','#ffc262','#60e6e6','#db9bff'];
+const modes=[
+ {name:'Nephalim Gate',map:'The Sunken Archive',team:'Explorers',goal:12,set:[0,2,1,5],bg:'ruin',rule:'Race to 12 VP. Recover artifacts and hunt the guardians of the buried gate.',story:'Four expeditions have reached a buried library. Its stone floor rearranges itself underfoot. Every secret you take wakes something beneath it.'},
+ {name:'Starfall Armada',map:'The Astral Sea',team:'Captains',goal:10,set:[0,3,4,5],bg:'sky',rule:'Race to 10 VP. Your first slide each turn is free and pays one resource of the tile you ride.',story:'The stars are islands and the currents between them run with gold. Sail the broken fleet through the maelstrom before a rival takes the charts.'},
+ {name:'Spire Syndicate',map:'The Cloud Exchange',team:'Mages',goal:12,set:[1,3,2,4],bg:'city',rule:'Race to 12 VP. On a colored tile, spend 2 AP and one of each color to build a spire for 2 VP. Limit two per mage.',story:'Above the fog, rival firms of wizards fight for the skyline. Convert a full set of reagents into a new tower before the clouds close in.'}
+];
+const cards=[
+ ['Brass Knuckles',0,'Add 1 to your first hit each turn.'],
+ ['Long Sword',1,'Hit a target on a touching tile, including diagonals, for attack +1.'],
+ ['Sun Bow',2,'Hit one target within range 2 for attack +1.'],
+ ['Nunchucks',2,'Deal twice your attack to a target within range 1.'],
+ ['Power Stone',3,'Hit any target on the board for twice your attack.'],
+ ['Turtle Shell',0,'Refresh with 1 extra shield each turn.'],
+ ['Wall in a Can',1,'Gain 2 shield until your next turn.'],
+ ['Shield Bubble',2,'Ignore the next hit before your next turn.'],
+ ['Watchtower',2,'On a colored tile, gain 2 of its color and 2 shield.'],
+ ['Candy Prison',2,'A rival within range 2 cannot deal damage on their next turn.'],
+ ['Sonic Key',1,'Silence a rival within range 1. They cannot activate artifacts on their next turn.'],
+ ['Art Degree',1,'Recolor your tile to any other active color. The gate stays neutral.'],
+ ['Veil Umbrella',1,'Ignore the next hit before your next turn.'],
+ ['Duplication Ring',2,'Gain 3 of any active color you already hold.'],
+ ['Genesis',2,'Create a copy of your tile in an empty space one step away, including diagonals. Limit 4 new tiles in play.'],
+ ['Sprout',0,'Collect one extra of your tile’s color at harvest.'],
+ ['Flourish',1,'Take one of any active color.'],
+ ['Spyglass',2,'Copy the current harvest of a rival within range 2.'],
+ ['Pyramid Scheme',2,'Gain up to 3 more of a color you hold, matching your stock.'],
+ ['Root of All Evil',3,'Take up to 2 of one chosen color from each rival, bypassing shields.'],
+ ['Strider',0,'Your first walk each turn costs no AP.'],
+ ['Long Arms',1,'Slide any one colored tile one space orthogonally, carrying all riders.'],
+ ['Moon Shoes',1,'Jump across one gap in a straight line, diagonals included. Resolve entry.'],
+ ['Wind Skates',1,'Move to a tile within range 2, ignoring gaps. Resolve entry.'],
+ ['Gate Compass',1,'Teleport to any other tile. Resolve entry.'],
+ ['Call of Dust',2,'Call a familiar on a touching tile, diagonals included. It has 2 health and 1 attack.'],
+ ['Twin Moths',2,'Call a familiar on a touching tile, diagonals included. It has 3 health and 2 attack.'],
+ ['Desummon',1,'Remove a creature within range 2 for 2 Summoning resources. No trophy.'],
+ ['Wolf Pack',1,'Command your familiar to act immediately and gain 2 health.'],
+ ['Violet Wyrm',2,'Call a familiar on a touching tile, diagonals included. It has 5 health and 3 attack.']
+].map(([name,ap,text],id)=>({id,name,ap,text,c:Math.floor(id/5),vp:id%5+1}));
+const beasts=[
+ ['The Nephalim',3,2,2,1,'Pursues the nearest explorer.'],
+ ['Bronze Golem',4,2,3,1,'Gains 1 armor at the start of its phase.'],
+ ['Void Horror',5,3,3,2,'Can travel diagonally.'],
+ ['Ash Daemon',6,3,4,2,'Can strike one step away, even diagonally.'],
+ ['The Fallen',7,4,4,3,'Can travel diagonally and strikes within range 1.']
+].map(([name,hp,speed,atk,vp,text],i)=>({name,hp,speed,atk,vp,text,level:i+1}));
+const high=[4,5,6,7,10],low=[3,4,5,6,8],std={price:low,cap:3,order:'last',mixColors:true,finish:'instant',pvp:1,limit:18};
+const pos=[9,10,11,15,17,19,22,23,24,25,26,29,31,33,37,38,39],layout=[0,1,2,1,0,3,3,2,-1,3,2,2,1,0,3,0,1];
+const spaces=Array.from({length:49},(_,i)=>i),x=i=>i%7,y=i=>Math.floor(i/7),dist=(a,b)=>Math.max(Math.abs(x(a)-x(b)),Math.abs(y(a)-y(b))),taxi=(a,b)=>Math.abs(x(a)-x(b))+Math.abs(y(a)-y(b)),touch=spaces.map(a=>spaces.filter(b=>dist(a,b)===1)),near=spaces.map(a=>spaces.filter(b=>taxi(a,b)===1)),coord=a=>'ABCDEFG'[x(a)]+(y(a)+1);
+function rand(g){g.seed=(Math.imul(1664525,g.seed)+1013904223)>>>0;return g.seed/4294967296}
+function pick(g,list){return list[Math.floor(rand(g)*list.length)]}
+const zero=()=>[0,0,0,0,0,0],total=a=>a.reduce((s,n)=>s+n,0),score=p=>p.trophies+p.spires*2+p.cards.reduce((s,id)=>s+cards[id].vp,0),has=(p,id)=>p.cards.includes(id),atk=p=>p.power+Number(has(p,0)&&!p.hits),def=p=>p.wall+Number(has(p,5)),cur=g=>g.ps[g.turn],price=(g,id)=>g.opt.price[id%5],canBuy=(g,p,a)=>p.r[a.c]>=price(g,a.id)&&!has(p,a.id);
+function log(g,t,k=-1){if(g.log){g.log.unshift({t,k,round:g.round});if(g.log.length>150)g.log.pop()}}
+function create({mode=0,n=4,set=modes[mode].set,seed=1,opt={},record=true,names=[],shuffle=false}={}){
+ const g={mode,n,set:[...set],seed:seed>>>0,original:seed>>>0,opt:{...std,...opt},round:1,turn:0,first:0,step:0,ps:[],ms:[],wave:0,lastId:9,grid:Array(49).fill(-1),log:record?[]:null,open:false,end:false,winners:[],extra:0,metrics:{buys:0,kills:0,raids:0,stolen:0,uses:0,slides:0,hits:0}};
+ let legend=[...set];if(g.opt.mixColors)for(let i=3;i>0;i--){let j=Math.floor(rand(g)*(i+1));[legend[i],legend[j]]=[legend[j],legend[i]]}const seq=layout.map(c=>c<0?6:legend[c]);
+ if(shuffle){const ids=pos.map((a,i)=>i).filter(i=>taxi(pos[i],24)>1);for(let i=ids.length-1;i>0;i--){const a=ids[i],b=ids[Math.floor(rand(g)*(i+1))];[seq[a],seq[b]]=[seq[b],seq[a]]}}
+ pos.forEach((a,i)=>g.grid[a]=seq[i]);
+ for(let i=0;i<n;i++)g.ps.push({name:names[i]||['Rowan','Mira','Torren','Lyra'][i],id:i,at:(n===2?[17,31]:[17,23,31,25])[i],r:zero(),power:1,wall:1,shield:1,cards:[],trophies:0,spires:0,guard:0,ward:false,ice:false,mute:false,hits:0});
+ log(g,'The gate is quiet. The first purchase will wake it.');begin(g);return g;
+}
+function begin(g){const p=cur(g);g.ap=5;g.used=[];g.focus=false;g.trade=false;g.walk=false;g.slide=false;g.raided=[];g.visited=[p.at];p.hits=0;p.shield=def(p);p.guard=0;p.ward=false;log(g,p.name+' begins a turn.',p.id)}
+function harvest(g,p,at=p.at){let r=zero();for(let a of [at,...near[at]]){let c=g.grid[a];if(c>=0&&c<6)r[c]++}if(g.grid[at]<6&&has(p,15))r[g.grid[at]]++;return r}
+const add=(p,r)=>r.forEach((v,c)=>p.r[c]+=v);
+function richest(p){let i=0;for(let j=1;j<6;j++)if(p.r[j]>p.r[i])i=j;return i}
+function report(g,p,r){return g.set.filter(c=>r[c]).map(c=>r[c]+' '+suits[c]).join(', ')||'nothing'}
+function finish(g,reason){let best=Math.max(...g.ps.map(score));g.winners=g.ps.filter(p=>score(p)===best).map(p=>p.id);g.end=reason;log(g,g.winners.map(i=>g.ps[i].name).join(' & ')+' '+(g.winners.length>1?'tie':'wins')+' with '+best+' VP.')}
+function check(g){if(g.opt.finish==='instant'&&score(cur(g))>=modes[g.mode].goal)finish(g,'goal')}
+function damage(g,from,p,d){
+ if(p.ward){p.ward=false;log(g,p.name+' blocked a hit.',p.id);return}
+ let left=Math.max(0,d-p.shield);p.shield=Math.max(0,p.shield-d);
+ let loot='';
+ if(left&&total(p.r)){let n=Math.min(2,left,total(p.r));for(let j=0;j<n;j++){let c=richest(p);p.r[c]--;if(from)from.r[c]++}loot=' • lost '+n+' resource'+(n>1?'s':'')}
+ else if(left&&p.cards.length){
+  const id=p.cards.filter(i=>!from||!has(from,i)).sort((a,b)=>cards[a].vp-cards[b].vp||a-b)[0];
+  if(id!=null){p.cards.splice(p.cards.indexOf(id),1);if(from){from.cards.push(id);g.metrics.stolen++}loot=' • lost '+cards[id].name}
+ }
+ log(g,p.name+' took '+d+' damage'+loot+'.',p.id)
+}
+function targets(g,p){return (p.ice||g.round<=(g.opt.peace||0))?[]:g.ms.filter(m=>m.owner!==p.id).concat(g.ps.filter(q=>q!==p&&g.raided.filter(i=>i===q.id).length<g.opt.pvp))}
+function remove(g,m){g.ms.splice(g.ms.indexOf(m),1)}
+function hit(g,p,q,mult=1,bonus=0){
+ let d=atk(p)*mult+bonus;p.hits++;g.metrics.hits++;
+ if(q.id<10){g.raided.push(q.id);g.metrics.raids++;damage(g,p,q,d);return}
+ if(q.armor){d=Math.max(0,d-1);q.armor=0}
+ let n=Math.min(q.hp,d);q.hp-=n;p.r[q.color]+=n;
+ if(!q.hp){remove(g,q);p.trophies+=q.vp;g.metrics.kills++;log(g,p.name+' defeated '+q.name+' • +'+q.vp+' VP, +'+n+' '+suits[q.color]+'.',p.id)}
+ else log(g,p.name+' hit '+q.name+' • +'+n+' '+suits[q.color]+'.',p.id)
+}
+function spawn(g,l,at=24,owner=-1,hp=0,attack=0){
+ let m=owner<0?{...beasts[l-1],color:pick(g,g.set)}:{name:g.ps[owner].name+'’s familiar',hp,speed:2,atk:attack,vp:0,color:5,level:0};
+ Object.assign(m,{at,owner,id:++g.lastId,armor:0});g.ms.unshift(m);log(g,m.name+' appeared at '+coord(at)+'.');return m
+}
+function stalk(g,m){
+ const links=m.level===3||m.level===5?touch:near,queue=[m.at],length={ [m.at]:0 },prev={};
+ for(let i=0;i<queue.length;i++){let a=queue[i];for(let b of links[a])if(g.grid[b]>=0&&length[b]===undefined){length[b]=length[a]+1;prev[b]=a;queue.push(b)}}
+ let pool=g.ps.filter(p=>p.id!==m.owner&&length[p.at]!==undefined);
+ if(pool.length){
+  let d=Math.min(...pool.map(p=>length[p.at]));pool=pool.filter(p=>length[p.at]===d);
+  let v=Math.max(...pool.map(score));let q=pick(g,pool.filter(p=>score(p)===v));let a=q.at;while(length[a]>m.speed)a=prev[a];m.at=a;
+  if(m.at===q.at){damage(g,null,q,m.atk);return}
+ }
+ if(m.level>=4){let nearby=g.ps.filter(p=>dist(p.at,m.at)<=1);if(nearby.length)damage(g,null,pick(g,nearby),m.atk)}
+}
+function phase(g){
+ if(g.open&&g.ms.filter(m=>m.owner<0).length<3)spawn(g,Math.min(5,++g.wave));
+ for(let m of g.ms){m.armor=Number(m.level===2);stalk(g,m)}
+}
+function endTurn(g){
+ let p=cur(g),r=harvest(g,p);add(p,r);p.guard=Math.min(g.opt.guard??2,g.ap);p.shield+=p.guard;p.ice=p.mute=false;
+ if(g.log)log(g,p.name+' collected '+report(g,p,r)+(p.guard?' • +'+p.guard+' guard':'')+'.',p.id);
+ if(++g.step===g.n){
+  if(g.ps.some(p=>score(p)>=modes[g.mode].goal))return finish(g,'goal');
+  if(g.round>=g.opt.limit)return finish(g,'limit');
+  phase(g);g.round++;g.step=0;
+  if(g.opt.order==='random')g.first=Math.floor(rand(g)*g.n);
+  if(g.opt.order==='last'){let lo=Math.min(...g.ps.map(score));g.first=pick(g,g.ps.filter(p=>score(p)===lo)).id}
+  if(g.opt.order==='rotate')g.first=(g.first+1)%g.n;
+  if(g.opt.order==='back')g.first=(g.first+g.n-1)%g.n;
+ }
+ g.turn=(g.first+g.step)%g.n;begin(g)
+}
+function moveTile(g,src,to){g.grid[to]=g.grid[src];g.grid[src]=-1;for(let q of g.ps.concat(g.ms))if(q.at===src)q.at=to;g.metrics.slides++}
+function options(g){
+ if(g.end)return [];
+ const p=cur(g),a=p.at,c=g.grid[a],list=[],enemies=targets(g,p),own=g.ms.find(m=>m.owner===p.id);
+ const push=(k,cost,x={})=>{if(cost<=g.ap)list.push({k,cost,...x})};
+ function enter(to,cost,id){const there=enemies.filter(t=>t.at===to);for(let q of there.length?there:[null])push(id==null?'walk':'use',cost,{to,id,target:q?.id})}
+ for(let b of touch[a])if(g.grid[b]>=0)enter(b,has(p,20)&&!g.walk?0:1);
+ if(c!==6)for(let b of near[a])if(g.grid[b]<0)push('slide',g.mode===1&&!g.slide?0:1,{to:b});
+ for(let q of enemies)if(taxi(q.at,a)<=1)push('hit',1,{to:q.at,target:q.id});
+ if(c<6&&!g.focus)push('focus',1,{c});
+ if(!g.trade)for(let src of g.set)if(p.r[src]>=2)for(let b of g.set)if(src!==b)push('trade',1,{src,c:b});
+ if(g.mode===2&&c<6&&p.spires<2&&g.set.every(i=>p.r[i]))push('build',2);
+ for(let art of cards)if(canBuy(g,p,art))push('buy',2,{id:art.id});
+ if(!p.mute)for(let id of p.cards){
+  const cost=cards[id].ap;if(!cost||cost>g.ap||g.used.includes(id))continue;
+  const use=(o={})=>push('use',cost,{id,...o});
+  if(id<5){for(let q of enemies)if(dist(q.at,a)<=[0,1,2,1,7][id]&&(id!==1||q.at!==a))use({target:q.id,to:q.at})}
+  if(id===6||((id===7||id===12)&&!p.ward)||(id===8&&c<6)||(id===28&&own))use();
+  if([9,10,17].includes(id))for(let q of g.ps)if(p!==q&&dist(a,q.at)<=(id===10?1:2))use({target:q.id,to:q.at});
+  if([11,13,16,18,19].includes(id))for(let b of g.set)if((id===11?c<6&&b!==c:id===13||id===18?p.r[b]>0:id===19?g.ps.some(q=>q!==p&&q.r[b]>0):true))use({c:b});
+  if(id===14&&c<6&&g.extra<4)for(let b of touch[a])if(g.grid[b]<0)use({to:b});
+  if(id===21)for(let src of spaces)if(g.grid[src]>=0&&g.grid[src]<6)for(let b of near[src])if(g.grid[b]===-1)use({src,to:b});
+  if(id>=22&&id<=24)for(let b of spaces){if(g.grid[b]<0||b===a)continue;if(id===22&&(dist(a,b)!==2||Math.abs(x(a)-x(b))===1||Math.abs(y(a)-y(b))===1||g.grid[(a+b)/2]!==-1))continue;if(id===23&&dist(a,b)>2)continue;enter(b,cost,id)}
+  if([25,26,29].includes(id)&&!own)for(let b of touch[a])if(g.grid[b]>=0)use({to:b});
+  if(id===27)for(let q of g.ms)if(dist(q.at,a)<=2)use({to:q.at,target:q.id});
+ }
+ push('end',0);return list
+}
+function apply(g,o){
+ let p=cur(g),a=p.at,{k,cost,id,target,to,c,src}=o,q=target==null?null:target<10?g.ps[target]:g.ms.find(m=>m.id===target);
+ if(k==='end')return endTurn(g);
+ g.ap-=cost;
+ if(k==='walk'||k==='use'&&id>=22&&id<=24){p.at=to;g.visited.push(to);if(k==='walk')g.walk=true;log(g,p.name+' moved to '+coord(to)+'.',p.id);if(q)hit(g,p,q)}
+ if(k==='slide'){moveTile(g,a,to);g.visited.push(to);if(g.mode===1&&!g.slide)p.r[g.grid[to]]++;g.slide=true;log(g,p.name+' slid to '+coord(to)+'.',p.id)}
+ if(k==='hit')hit(g,p,q);
+ if(k==='focus'){p.r[c]++;g.focus=true;log(g,p.name+' gathered 1 '+suits[c]+'.',p.id)}
+ if(k==='trade'){p.r[src]-=2;p.r[c]++;g.trade=true;log(g,p.name+' traded 2 '+suits[src]+' for 1 '+suits[c]+'.',p.id)}
+ if(k==='build'){g.set.forEach(i=>p.r[i]--);p.spires++;log(g,p.name+' raised a spire • +2 VP.',p.id)}
+ if(k==='buy'){
+  p.r[cards[id].c]-=price(g,id);p.cards.push(id);g.metrics.buys++;g.open=true;
+  let inc=Math.min(g.opt.cap-p.power,o.boost??1);p.power+=inc;p.wall=Math.min(g.opt.cap+2,p.wall+2-inc);log(g,p.name+' bought '+cards[id].name+' • +'+cards[id].vp+' VP.',p.id)
+ }
+ if(k==='use'){
+  g.used.push(id);g.metrics.uses++;log(g,p.name+' used '+cards[id].name+'.',p.id);
+  if(id<5)hit(g,p,q,id>=3?2:1,id<3?1:0);
+  if(id===6||id===8)p.shield+=2;if(id===8)p.r[g.grid[a]]+=2;
+  if(id===7||id===12)p.ward=true;if(id===9)q.ice=true;if(id===10)q.mute=true;
+  if(id===11)g.grid[a]=c;if(id===13)p.r[c]+=3;if(id===14){g.grid[to]=g.grid[a];g.extra++}
+  if(id===16)p.r[c]++;if(id===17)add(p,harvest(g,q));if(id===18)p.r[c]+=Math.min(3,p.r[c]);
+  if(id===19)for(let z of g.ps)if(z!==p){let n=Math.min(2,z.r[c]);p.r[c]+=n;z.r[c]-=n}
+  if(id===21)moveTile(g,src,to);
+  if([25,26,29].includes(id))spawn(g,0,to,p.id,id===25?2:id===26?3:5,id===25?1:id===26?2:3);
+  if(id===27){remove(g,q);p.r[5]+=2}
+  if(id===28){let m=g.ms.find(t=>t.owner===p.id);m.hp+=2;stalk(g,m)}
+ }
+ check(g)
+}
+
+const styles=['Balanced','Hunter','Collector','Raider'];
+function bot(g,style=0,list=options(g)){
+ const p=cur(g),a=p.at,need=modes[g.mode].goal-score(p),strength=atk(p),r=p.r,base=harvest(g,p);
+ const hunt=style===1?1.45:style===2?.68:1,loot=style===3?1.8:style===2?.6:1,farm=style===2?1.35:1;
+ let best=-Infinity,ans;
+ const supply=(c,n=1)=>r[c]<3&&r[c]+n>=3?2.8:r[c]<6?1.8:.9;
+ const income=t=>t.reduce((s,n,i)=>s+n*(1+Math.min(4,r[i])*.07)+.22*n*n,0);
+ const here=income(base);
+ for(let o of list){
+  let {k,id,c,src,to,target,cost}=o,v=0;
+  if(k==='end')v=1.05;
+  if(k==='buy'){
+   let vp=cards[id].vp;v=vp>=need?200:5+vp*2.6+(!p.cards.length?2.3:0)+(id===0||id===15?1.3:0);
+   if(p.cards.length&&vp===1&&r[cards[id].c]===g.opt.price[0])v=2.65;
+   o.boost=p.power<3?2:(style===3&&g.opt.cap>3?1:0)
+  }
+  if(k==='build')v=need<=2?200:12;
+  if(k==='focus')v=supply(c)*farm;
+  if(k==='trade')v=g.ap>=3&&r[c]+1>=g.opt.price[0]&&r[src]<=2&&r[c]>=2?3.5:0;
+  if(k==='walk'||k==='slide'||k==='use'&&id>=22&&id<=24){
+   let t;if(k==='slide'){let old=g.grid[a];g.grid[to]=old;g.grid[a]=-1;t=harvest(g,p,to);g.grid[to]=-1;g.grid[a]=old}else t=harvest(g,p,to);
+   v=(income(t)-here)*1.55*farm+(cost===0?.85:0);
+   if(k==='slide'&&cost===0)v+=2.8;
+   if(g.visited.includes(to))v-=3;
+   if(!p.ice&&g.ap>cost&&g.ms.some(m=>m.owner!==p.id&&taxi(m.at,to)<=1&&taxi(m.at,a)>1))v+=3.8*hunt;
+   if(!g.focus&&g.grid[to]!==6&&g.grid[a]===6)v+=1.2;
+   if(g.grid[to]<6&&g.grid[to]>=0&&p.r[g.grid[to]]===2&&!g.focus&&g.ap>=4)v+=2.5
+  }
+  if(k==='hit'||(k==='use'&&id<5)||target!=null&&(k==='walk'||(k==='use'&&id>=22&&id<=24))){
+   let d=k==='use'&&id<5?(id>=3?strength*2:strength+1):strength;
+   if(target>=10){
+    let m=g.ms.find(t=>t.id===target);d=Math.max(0,Math.min(d-m.armor,m.hp));let kill=d>=m.hp;
+    v=Math.max(-.35,v*.3)+(d*2.1+(kill?m.vp*5+1:0))*hunt/costFix(cost);
+    if(kill&&m.vp>=need)v=300;
+    if(!kill&&m.hp>d+(g.ap-cost)*p.power&&g.ap===1)v*=.5
+   }else{
+    let q=g.ps[target];let take=q.ward?0:Math.min(2,Math.max(0,d-q.shield));
+    if(take>0&&(total(q.r)||q.cards.length))v+=loot*(2.15*take+score(q)*.12+(!total(q.r)?6:0))/costFix(cost);
+    else v+=.12*loot
+   }
+  }
+  if(k==='use'&&id>=5){
+   if(id===6||id===7||id===12)v=p.shield<=1?1.25:0;
+   if(id===8)v=4;if(id===9||id===10)v=score(g.ps[target])*.25*loot;
+   if(id===11)v=r[c]===2&&!g.focus?2:0;
+   if(id===13||id===18)v=(id===13?3:Math.min(3,r[c]))*1.75*farm;
+   if(id===14)v=2.4*farm;if(id===16)v=2*supply(c);
+   if(id===17)v=total(harvest(g,g.ps[target]))*1.4*farm;
+   if(id===19)v=g.ps.reduce((s,q)=>s+(q===p?0:Math.min(2,q.r[c])),0)*2;
+   if(id===21)v=taxi(a,to)===1&&taxi(a,src)>1&&a!==src?2.4:0;
+   if([25,26,29].includes(id))v=g.ps.some(q=>q.id!==p.id&&q.at===to)?2.7*loot:1.25;
+   if(id===27)v=1.6;if(id===28)v=2.5;
+  }
+  v+=rand(g)*.64;
+  if(v>best){best=v;ans=o}
+ }
+ return ans
+}
+function costFix(n){return Math.max(1,n*.66)}
+function play(cfg={},watch){
+ let g=create({...cfg,record:false}),i=0;
+ while(!g.end&&++i<1500){let o=bot(g,cfg.styles?.[g.turn]||0);if(watch)watch(g,o);apply(g,o)}
+ if(!g.end)throw Error('Unfinished game '+cfg.seed);return g
+}
+function batch(cfg,count,start=0){
+ let n=cfg.n||4,res={count,wins:Array(n).fill(0),vp:Array(n).fill(0),rounds:0,ties:0,limit:0,metrics:{},trophies:0,colors:zero(),colorWins:zero(),early:0,firstBuyer:0,byRound:[],margin:0,style:Array(4).fill(0),hist:{}};
+ for(let i=start;i<start+count;i++){
+  let buyer=-1,leaders=[];let styles=cfg.mix?Array.from({length:n},(_,s)=>(s+i)%4):cfg.styles;
+  const g=play({...cfg,styles,seed:((cfg.seed||0)+i*7919)>>>0},(s,o)=>{
+   if(o.k==='buy'&&buyer<0)buyer=s.turn;
+   if(o.k==='end'&&s.step===n-1){
+    if(s.round===3){let best=Math.max(...s.ps.map(score));leaders=s.ps.filter(p=>score(p)===best).map(p=>p.id)}
+    let z=res.byRound[s.round-1]??={games:0,r:0,a:0,v:0};z.games++;
+    for(let p of s.ps){z.r+=(total(p.r)+(p.id===s.turn?total(harvest(s,p)):0))/n;z.a+=p.cards.length/n;z.v+=score(p)/n}
+   }
+  });
+  res.rounds+=g.round;res.hist[g.round]=(res.hist[g.round]||0)+1;
+  let points=g.ps.map(score).sort((a,b)=>b-a);res.margin+=points[0]-points[1];
+  if(g.winners.length>1)res.ties++;if(g.end==='limit')res.limit++;
+  for(let p of g.ps)res.vp[p.id]+=score(p);
+  for(let j of g.winners){let f=1/g.winners.length;res.wins[j]+=f;res.style[styles?.[j]||0]+=f;res.trophies+=g.ps[j].trophies*f;if(buyer===j)res.firstBuyer+=f;if(leaders.includes(j))res.early+=f/leaders.length;for(let c of new Set(g.ps[j].cards.map(id=>cards[id].c)))res.colorWins[c]+=f;for(let id of g.ps[j].cards)res.colors[cards[id].c]+=f}
+  for(let k in g.metrics)res.metrics[k]=(res.metrics[k]||0)+g.metrics[k]
+ }
+ return res
+}
+return {suits,colors,modes,cards,beasts,high,low,std,pos,layout,spaces,near,touch,coord,taxi,dist,zero,total,score,has,atk,def,cur,price,canBuy,create,harvest,report,spawn,options,apply,styles,bot,play,batch}
+})();
+if(typeof module!=='undefined')module.exports=Game;
+
+
