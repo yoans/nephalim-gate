@@ -20,50 +20,58 @@ function floorChoice({mode=0,n=4,roster,extra=[],set=modes[mode].set}){
 }
 
 const cards=[
- ['Brass Knuckles',0,'Add 1 to your first hit each turn.'],
+ ['Brass Knuckles',0,'Add 1 attack to your first hit each turn, even on entry.'],
  ['Long Sword',1,'Hit a target on a touching tile, including diagonals, for attack +1.'],
  ['Sun Bow',2,'Hit one target within range 2 for attack +1.'],
  ['Nunchucks',2,'Deal twice your attack to a target within range 1.'],
  ['Power Stone',3,'Hit any target on the board for twice your attack.'],
- ['Turtle Shell',0,'Refresh with 1 extra shield each turn.'],
+ ['Turtle Shell',0,'At turn start, set shield to base +1.'],
  ['Wall in a Can',1,'Gain 2 shield until your next turn.'],
- ['Shield Bubble',2,'Ignore the next hit before your next turn.'],
+ ['Shield Bubble',2,'Mark Block. Cancel the next hit, then clear. Expires at turn start. No stacking.'],
  ['Watchtower',2,'On a colored tile, gain 2 of its color and 2 shield.'],
- ['Candy Prison',2,'A rival within range 2 cannot deal damage on their next turn.'],
- ['Sonic Key',1,'Silence a rival within range 1. They cannot activate artifacts on their next turn.'],
- ['Art Degree',1,'Recolor your tile to any other active color. The gate stays neutral.'],
- ['Veil Umbrella',1,'Ignore the next hit before your next turn.'],
+ ['Candy Prison',2,'Mark No hits on a rival in range 2. No damage or entry hits through their next turn.'],
+ ['Sonic Key',1,'Mark Silence on a rival in range 1. No activations next turn. Passives still work.'],
+ ['Art Degree',1,'Swap your tile for a spare of another active color. Keep all riders. D4 stays fixed.'],
+ ['Veil Umbrella',1,'Mark Block. Cancel the next hit, then clear. Expires at turn start. No stacking.'],
  ['Duplication Ring',2,'Gain 3 of any active color you already hold.'],
- ['Genesis',2,'Create a copy of your tile in an empty space one step away, including diagonals. Limit 4 new tiles in play.'],
- ['Sprout',0,'Collect one extra of your tile’s color at harvest.'],
+ ['Genesis',2,'Spend 1 of 4 shared counters. Copy your colored tile into a touching gap, even diagonally.'],
+ ['Sprout',0,'At harvest, gain 1 extra of your tile’s color. None at D4.'],
  ['Flourish',1,'Take one of any active color.'],
- ['Spyglass',2,'Copy the current harvest of a rival within range 2.'],
- ['Pyramid Scheme',2,'Gain up to 3 more of a color you hold, matching your stock.'],
+ ['Spyglass',2,'Copy a rival’s harvest in range 2. They keep theirs. Skip empty harvests.'],
+ ['Pyramid Scheme',2,'Choose a color you hold. Gain that much again, up to 3.'],
  ['Root of All Evil',3,'Take up to 2 of one chosen color from each rival, bypassing shields.'],
- ['Strider',0,'Your first walk each turn costs no AP.'],
- ['Long Arms',1,'Slide any one colored tile one space orthogonally, carrying all riders.'],
- ['Moon Shoes',1,'Jump across one gap in a straight line, diagonals included. Resolve entry.'],
- ['Wind Skates',1,'Move to a tile within range 2, ignoring gaps. Resolve entry.'],
- ['Gate Compass',1,'Teleport to any other tile. Resolve entry.'],
- ['Call of Dust',2,'Call a familiar on a touching tile, diagonals included. It has 2 health and 1 attack.'],
- ['Twin Moths',2,'Call a familiar on a touching tile, diagonals included. It has 3 health and 2 attack.'],
- ['Desummon',1,'Remove a creature within range 2 for 2 Summoning resources. No trophy.'],
- ['Wolf Pack',1,'Command your familiar to act immediately and gain 2 health.'],
- ['Violet Wyrm',2,'Call a familiar on a touching tile, diagonals included. It has 5 health and 3 attack.']
+ ['Strider',0,'First Move costs 0 AP. Already moved? This starts next turn.'],
+ ['Long Arms',1,'Pick a colored tile. Slide it and all riders one edge into a gap. No entry hit.'],
+ ['Moon Shoes',1,'Jump over one gap in a straight line, even diagonally. Hit on entry.'],
+ ['Wind Skates',1,'Move to another tile in range 2 across gaps. Hit on entry.'],
+ ['Gate Compass',1,'Move to any other tile. Hit one eligible enemy on entry.'],
+ ['Call of Dust',2,'Place your familiar on a touching tile. 2 HP, 1 attack. One familiar per owner.'],
+ ['Twin Moths',2,'Place your familiar on a touching tile. 3 HP, 2 attack. One familiar per owner.'],
+ ['Desummon',1,'Remove a creature in range 2, even your familiar. Gain 2 Summoning. No trophy.'],
+ ['Wolf Pack',1,'Your familiar must be in play. Give it 2 HP, then let it act now.'],
+ ['Violet Wyrm',2,'Place your familiar on a touching tile. 5 HP, 3 attack. One familiar per owner.']
 ].map(([name,ap,text],id)=>({id,name,ap,text,c:Math.floor(id/5),vp:id%5+1}));
 const beasts=[
- ['The Nephalim',3,2,2,1,'Pursues the nearest explorer.'],
- ['Bronze Golem',4,2,3,1,'Gains 1 armor at the start of its phase.'],
- ['Void Horror',5,3,3,2,'Can travel diagonally.'],
- ['Ash Daemon',6,3,4,2,'Can strike one step away, even diagonally.'],
- ['The Fallen',7,4,4,3,'Can travel diagonally and strikes within range 1.']
+ ['The Nephalim',3,2,2,1,'Follow tile edges to the nearest player. Hit once on arrival.'],
+ ['Bronze Golem',4,2,3,1,'Set armor to 1 before it acts. The next hit loses 1 damage, then clear armor.'],
+ ['Void Horror',5,3,3,2,'May move diagonally between tiles. Hit once on arrival.'],
+ ['Ash Daemon',6,3,4,2,'If it has yet to hit, strike within 1 step, even diagonally across a gap.'],
+ ['The Fallen',7,4,4,3,'Moves diagonally too. If it has yet to hit after moving, strike within range 1.']
 ].map(([name,hp,speed,atk,vp,text],i)=>({name,hp,speed,atk,vp,text,level:i+1}));
 const high=[4,5,6,7,10],low=[3,4,5,6,8],std={price:low,cap:3,order:'last',mixColors:true,finish:'instant',pvp:1,limit:18};
 const pos=[9,10,11,15,17,19,22,23,24,25,26,29,31,33,37,38,39],layout=[0,1,2,1,0,3,3,2,-1,3,2,2,1,0,3,0,1];
 const spaces=Array.from({length:49},(_,i)=>i),x=i=>i%7,y=i=>Math.floor(i/7),dist=(a,b)=>Math.max(Math.abs(x(a)-x(b)),Math.abs(y(a)-y(b))),taxi=(a,b)=>Math.abs(x(a)-x(b))+Math.abs(y(a)-y(b)),touch=spaces.map(a=>spaces.filter(b=>dist(a,b)===1)),near=spaces.map(a=>spaces.filter(b=>taxi(a,b)===1)),coord=a=>'ABCDEFG'[x(a)]+(y(a)+1);
 function rand(g){g.seed=(Math.imul(1664525,g.seed)+1013904223)>>>0;return g.seed/4294967296}
 function pick(g,list){return list[Math.floor(rand(g)*list.length)]}
-const zero=()=>[0,0,0,0,0,0],total=a=>a.reduce((s,n)=>s+n,0),score=p=>p.trophies+p.spires*2+p.cards.reduce((s,id)=>s+cards[id].vp,0),has=(p,id)=>p.cards.includes(id),atk=p=>p.power+Number(has(p,0)&&!p.hits),def=p=>p.wall+Number(has(p,5)),cur=g=>g.ps[g.turn],price=(g,id)=>g.opt.price[id%5],canBuy=(g,p,a)=>p.r[a.c]>=price(g,a.id)&&!has(p,a.id);
+const zero=()=>[0,0,0,0,0,0],total=a=>a.reduce((s,n)=>s+n,0),score=p=>p.trophies+p.spires*2+p.cards.reduce((s,id)=>s+cards[id].vp,0),has=(p,id)=>p.cards.includes(id),atk=p=>p.power+Number(has(p,0)&&!p.hits),def=p=>p.wall+Number(has(p,5)),cur=g=>g.ps[g.turn],price=(g,id)=>g.opt.price[id%5];
+// Inventory is the source of truth. Removing a card immediately reopens that market slot.
+function owner(g,id){return g.ps.find(p=>has(p,id))}
+function uniqueCards(g){
+ const held=g.ps.flatMap(p=>p.cards);
+ return new Set(held).size===held.length
+}
+function canBuy(g,p,a){return g.set.includes(a.c)&&p.r[a.c]>=price(g,a.id)&&!owner(g,a.id)}
+
 function log(g,t,k=-1){if(g.log){g.log.unshift({t,k,round:g.round});if(g.log.length>150)g.log.pop()}}
 function create({mode=0,n=4,set=modes[mode].set,seed=1,opt={},record=true,names=[],shuffle=false,roster,extra}={}){
  if(roster)set=floorChoice({mode,n,roster,extra,set}).set;
@@ -81,23 +89,28 @@ function richest(p){let i=0;for(let j=1;j<6;j++)if(p.r[j]>p.r[i])i=j;return i}
 function report(g,p,r){return g.set.filter(c=>r[c]).map(c=>r[c]+' '+suits[c]).join(', ')||'nothing'}
 function finish(g,reason){let best=Math.max(...g.ps.map(score));g.winners=g.ps.filter(p=>score(p)===best).map(p=>p.id);g.end=reason;log(g,g.winners.map(i=>g.ps[i].name).join(' & ')+' '+(g.winners.length>1?'tie':'wins')+' with '+best+' VP.')}
 function check(g){if(g.opt.finish==='instant'&&score(cur(g))>=modes[g.mode].goal)finish(g,'goal')}
-function damage(g,from,p,d){
+function damage(g,from,p,d,actor=from?.name){
+ const event=actor?actor+' hit '+p.name:p.name+' was hit';
  if(p.ward){p.ward=false;log(g,p.name+' blocked a hit.',p.id);return}
- let left=Math.max(0,d-p.shield);p.shield=Math.max(0,p.shield-d);
+ let before=p.shield,left=Math.max(0,d-p.shield);p.shield=Math.max(0,p.shield-d);
  let loot='';
- if(left&&total(p.r)){let n=Math.min(2,left,total(p.r));for(let j=0;j<n;j++){let c=richest(p);p.r[c]--;if(from)from.r[c]++}loot=' • lost '+n+' resource'+(n>1?'s':'')}
+ if(left&&total(p.r)){
+  const taken=zero();
+  for(let j=0,n=Math.min(2,left,total(p.r));j<n;j++){let c=richest(p);p.r[c]--;taken[c]++;if(from)from.r[c]++}
+  if(g.log)loot=' · '+(from?'stole ':'lost ')+report(g,p,taken)
+ }
  else if(left&&p.cards.length){
   const id=p.cards.filter(i=>!from||!has(from,i)).sort((a,b)=>cards[a].vp-cards[b].vp||a-b)[0];
-  if(id!=null){p.cards.splice(p.cards.indexOf(id),1);if(from){from.cards.push(id);g.metrics.stolen++}loot=' • lost '+cards[id].name}
+  if(id!=null){p.cards.splice(p.cards.indexOf(id),1);if(from){from.cards.push(id);g.metrics.stolen++}loot=from?' · stole '+cards[id].name:' · '+cards[id].name+' returned to market'}
  }
- log(g,p.name+' took '+d+' damage'+loot+'.',p.id)
+ if(g.log)log(g,event+' · '+(before-p.shield?'-'+(before-p.shield)+' shield':'no shield')+(loot||(!left?' · blocked':' · no loot'))+'.',p.id)
 }
 function targets(g,p){return (p.ice||g.round<=(g.opt.peace||0))?[]:g.ms.filter(m=>m.owner!==p.id).concat(g.ps.filter(q=>q!==p&&g.raided.filter(i=>i===q.id).length<g.opt.pvp))}
 function remove(g,m){g.ms.splice(g.ms.indexOf(m),1)}
 function hit(g,p,q,mult=1,bonus=0){
  let d=atk(p)*mult+bonus;p.hits++;g.metrics.hits++;
  if(q.id<10){g.raided.push(q.id);g.metrics.raids++;damage(g,p,q,d);return}
- if(q.armor){d=Math.max(0,d-1);q.armor=0}
+ if(q.armor){d=Math.max(0,d-1);q.armor=0;if(!d){log(g,q.name+' lost its armor. Hit again to damage it.',p.id);return}}
  let n=Math.min(q.hp,d);q.hp-=n;p.r[q.color]+=n;
  if(!q.hp){remove(g,q);p.trophies+=q.vp;g.metrics.kills++;log(g,p.name+' defeated '+q.name+' • +'+q.vp+' VP, +'+n+' '+suits[q.color]+'.',p.id)}
  else log(g,p.name+' hit '+q.name+' • +'+n+' '+suits[q.color]+'.',p.id)
@@ -113,9 +126,9 @@ function stalk(g,m){
  if(pool.length){
   let d=Math.min(...pool.map(p=>length[p.at]));pool=pool.filter(p=>length[p.at]===d);
   let v=Math.max(...pool.map(score));let q=pick(g,pool.filter(p=>score(p)===v));let a=q.at;while(length[a]>m.speed)a=prev[a];m.at=a;
-  if(m.at===q.at){damage(g,null,q,m.atk);return}
+  if(m.at===q.at){damage(g,null,q,m.atk,m.name);return}
  }
- if(m.level>=4){let nearby=g.ps.filter(p=>dist(p.at,m.at)<=1);if(nearby.length)damage(g,null,pick(g,nearby),m.atk)}
+ if(m.level>=4){let nearby=g.ps.filter(p=>dist(p.at,m.at)<=1);if(nearby.length)damage(g,null,pick(g,nearby),m.atk,m.name)}
 }
 function phase(g){
  if(g.open&&g.ms.filter(m=>m.owner<0).length<3)spawn(g,Math.min(5,++g.wave));
@@ -136,12 +149,20 @@ function endTurn(g){
  g.turn=(g.first+g.step)%g.n;begin(g)
 }
 function moveTile(g,src,to){g.grid[to]=g.grid[src];g.grid[src]=-1;for(let q of g.ps.concat(g.ms))if(q.at===src)q.at=to;g.metrics.slides++}
+// An isolated D4 has no income or slide. A normal Move may reach a nearest platform.
+function cutOff(g,a){return a===24&&touch[a].every(b=>g.grid[b]===-1)}
+function walks(g,a){
+ if(!cutOff(g,a))return touch[a].filter(b=>g.grid[b]>=0);
+ const floor=spaces.filter(b=>g.grid[b]>=0&&g.grid[b]<6);
+ const radius=Math.min(...floor.map(b=>dist(a,b)));
+ return floor.filter(b=>dist(a,b)===radius)
+}
 function options(g){
  if(g.end)return [];
  const p=cur(g),a=p.at,c=g.grid[a],list=[],enemies=targets(g,p),own=g.ms.find(m=>m.owner===p.id);
  const push=(k,cost,x={})=>{if(cost<=g.ap)list.push({k,cost,...x})};
  function enter(to,cost,id){const there=enemies.filter(t=>t.at===to);for(let q of there.length?there:[null])push(id==null?'walk':'use',cost,{to,id,target:q?.id})}
- for(let b of touch[a])if(g.grid[b]>=0)enter(b,has(p,20)&&!g.walk?0:1);
+ for(let b of walks(g,a))enter(b,has(p,20)&&!g.walk?0:1);
  if(c!==6)for(let b of near[a])if(g.grid[b]<0)push('slide',g.mode===1&&!g.slide?0:1,{to:b});
  for(let q of enemies)if(taxi(q.at,a)<=1)push('hit',1,{to:q.at,target:q.id});
  if(c<6&&!g.focus)push('focus',1,{c});
@@ -153,7 +174,7 @@ function options(g){
   const use=(o={})=>push('use',cost,{id,...o});
   if(id<5){for(let q of enemies)if(dist(q.at,a)<=[0,1,2,1,7][id]&&(id!==1||q.at!==a))use({target:q.id,to:q.at})}
   if(id===6||((id===7||id===12)&&!p.ward)||(id===8&&c<6)||(id===28&&own))use();
-  if([9,10,17].includes(id))for(let q of g.ps)if(p!==q&&dist(a,q.at)<=(id===10?1:2))use({target:q.id,to:q.at});
+  if([9,10,17].includes(id))for(let q of g.ps)if(p!==q&&dist(a,q.at)<=(id===10?1:2)&&(id===17?total(harvest(g,q))>0:id===9?!q.ice:!q.mute))use({target:q.id,to:q.at});
   if([11,13,16,18,19].includes(id))for(let b of g.set)if((id===11?c<6&&b!==c:id===13||id===18?p.r[b]>0:id===19?g.ps.some(q=>q!==p&&q.r[b]>0):true))use({c:b});
   if(id===14&&c<6&&g.extra<4)for(let b of touch[a])if(g.grid[b]<0)use({to:b});
   if(id===21)for(let src of spaces)if(g.grid[src]>=0&&g.grid[src]<6)for(let b of near[src])if(g.grid[b]===-1)use({src,to:b});
@@ -166,6 +187,7 @@ function options(g){
 function apply(g,o){
  let p=cur(g),a=p.at,{k,cost,id,target,to,c,src}=o,q=target==null?null:target<10?g.ps[target]:g.ms.find(m=>m.id===target);
  if(k==='end')return endTurn(g);
+ if(k==='buy'&&(g.end||g.ap<2||!canBuy(g,p,cards[id])))return false;
  g.ap-=cost;
  if(k==='walk'||k==='use'&&id>=22&&id<=24){p.at=to;g.visited.push(to);if(k==='walk')g.walk=true;log(g,p.name+' moved to '+coord(to)+'.',p.id);if(q)hit(g,p,q)}
  if(k==='slide'){moveTile(g,a,to);g.visited.push(to);if(g.mode===1&&!g.slide)p.r[g.grid[to]]++;g.slide=true;log(g,p.name+' slid to '+coord(to)+'.',p.id)}
@@ -182,12 +204,12 @@ function apply(g,o){
   if(id<5)hit(g,p,q,id>=3?2:1,id<3?1:0);
   if(id===6||id===8)p.shield+=2;if(id===8)p.r[g.grid[a]]+=2;
   if(id===7||id===12)p.ward=true;if(id===9)q.ice=true;if(id===10)q.mute=true;
-  if(id===11)g.grid[a]=c;if(id===13)p.r[c]+=3;if(id===14){g.grid[to]=g.grid[a];g.extra++}
+  if(id===11)g.grid[a]=c;if(id===13)p.r[c]+=3;if(id===14){g.grid[to]=g.grid[a];g.extra++;log(g,'Genesis · '+suits[g.grid[a]]+' at '+coord(to)+' · '+(4-g.extra)+' copies left.',p.id)}
   if(id===16)p.r[c]++;if(id===17)add(p,harvest(g,q));if(id===18)p.r[c]+=Math.min(3,p.r[c]);
   if(id===19)for(let z of g.ps)if(z!==p){let n=Math.min(2,z.r[c]);p.r[c]+=n;z.r[c]-=n}
-  if(id===21)moveTile(g,src,to);
+  if(id===21){moveTile(g,src,to);log(g,p.name+' slid '+coord(src)+' to '+coord(to)+' with Long Arms.',p.id)}
   if([25,26,29].includes(id))spawn(g,0,to,p.id,id===25?2:id===26?3:5,id===25?1:id===26?2:3);
-  if(id===27){remove(g,q);p.r[5]+=2}
+  if(id===27){remove(g,q);p.r[5]+=2;log(g,p.name+' removed '+q.name+' · +2 Summoning, no VP.',p.id)}
   if(id===28){let m=g.ms.find(t=>t.owner===p.id);m.hp+=2;stalk(g,m)}
  }
  check(g)
@@ -278,7 +300,7 @@ function batch(cfg,count,start=0){
  }
  return res
 }
-return {suits,colors,modes,pawnFamilies,floorChoice,cards,beasts,high,low,std,pos,layout,spaces,near,touch,coord,taxi,dist,zero,total,score,has,atk,def,cur,price,canBuy,create,harvest,report,spawn,options,apply,styles,bot,play,batch}
+return {suits,colors,modes,pawnFamilies,floorChoice,cards,beasts,high,low,std,pos,layout,spaces,near,touch,coord,taxi,dist,zero,total,score,has,atk,def,cur,price,owner,uniqueCards,canBuy,cutOff,walks,create,harvest,report,spawn,options,apply,styles,bot,play,batch}
 })();
 if(typeof module!=='undefined')module.exports=Game;
 
