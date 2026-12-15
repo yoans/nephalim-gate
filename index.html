@@ -153,6 +153,27 @@ a:focus-visible{outline:2px solid var(--gold);outline-offset:4px}nav{white-space
  .campaign small{font-size:.9em}
  .floor-draft{gap:7px}
 }
+
+.mat-shelf{display:grid;grid-template-columns:1.16fr 1fr;align-items:center;gap:clamp(15px,2.4vw,30px)}
+.mat-shelf>*{min-width:0}
+.mat-shelf .books{gap:10px}.mat-shelf .books a{font-size:.94em}
+.mat-shelf .stack{gap:12px}
+.mat-shelf .stack h3{margin-top:-6px}
+.mat-art{position:relative;display:block;cursor:zoom-in;line-height:0;padding:0;border:0;background:none;border-radius:9px;box-shadow:0 6px 18px #0005}
+.mat-art span{position:absolute;right:-4px;bottom:-4px;color:#f4d595;background:#091a22;border:1px solid #c39e62;font-size:21px;border-radius:50%;width:30px;height:30px;line-height:26px}
+.mat-art img{display:block;width:100%;height:auto;border-radius:9px}
+.mat-picks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.mat-pick{display:flex;align-items:center;justify-content:flex-start;font-weight:600;gap:8px;border-radius:8px;border:1px solid #8b9eab4d;padding:5px;background:#06111e8a}
+.mat-pick img{width:32px;border-radius:5px}
+.mat-pick:hover,.mat-pick[aria-pressed=true]{border-color:var(--hue);color:var(--hue);background:#213141}
+.mat-pick[aria-pressed=true]{box-shadow:inset 0 -2px var(--hue)}
+#mat-zoom{position:fixed;max-width:none;max-height:none;width:min(1080px,96vw,123dvh);height:auto;background:transparent;border:0;box-shadow:none;cursor:zoom-out;padding:0;margin:auto}
+#mat-zoom img{display:block;width:100%;border-radius:12px}
+#mat-zoom::backdrop{background:#030d14ed}
+#mat-zoom button{display:block;margin:9px auto 0;color:#ffdf9c;border:1px solid #ae8551;background:#061929;border-radius:7px;padding:6px 18px}
+@media(max-width:830px){.mat-shelf{grid-template-columns:1fr}.mat-art{width:min(100%,540px);margin:auto}.mat-pick{justify-content:center}}
+@media(max-width:440px){.mat-picks{gap:6px}.mat-pick{padding:4px;gap:4px;font-size:.92em}.mat-pick img{width:25px}}
+@media(max-width:360px){.mat-picks{grid-template-columns:1fr 1fr}}
 </style></head><body><div id="scene"></div>
 <header class="row"><div class="flex" id="brand"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="32" cy="32" r="22"/><circle cx="32" cy="32" r="15"/><path d="M32 1 40 25 63 32 40 39 32 63 24 39 1 32 24 25Z" fill="#0b2430"/><path d="m32 10 4 19 17 3-17 3-4 19-4-19-17-3 17-3Z" fill="currentColor"/><path d="m11 11 9 4-5 5Zm42 0-4 9-5-5ZM11 53l4-9 5 5Zm42 0-9-4 5-5Z" fill="currentColor"/><circle cx="32" cy="32" r="4" fill="#142730"/></svg><h1 id="title">Nephalim Gate</h1></div><nav class="flex" id="nav"></nav></header>
 <main><aside id="left" class="stack"><section class="panel" id="roster"></section><section class="panel" id="gate"></section></aside>
@@ -160,5 +181,5 @@ a:focus-visible{outline:2px solid var(--gold);outline-offset:4px}nav{white-space
 <section class="panel" id="right"></section></main>
 <dialog id="dialog"><div id="dhead" class="row"><h2 id="dtitle"></h2><button aria-label="Close" id="close" onclick="dismiss()"></button></div><div id="dcontent"></div></dialog>
 <script src="core.js?v=floor2"></script>
-<script src="game.js?v=floor2"></script>
+<script src="game.js?v=mats1"></script>
 </body></html>
