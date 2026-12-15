@@ -1,6 +1,6 @@
-const art={"a0":"art/a0.jpg","a1":"art/a1.jpg","a10":"art/a10.jpg","a11":"art/a11.jpg","a12":"art/a12.jpg","a13":"art/a13.jpg","a14":"art/a14.jpg","a15":"art/a15.jpg","a16":"art/a16.jpg","a17":"art/a17.jpg","a18":"art/a18.jpg","a19":"art/a19.jpg","a2":"art/a2.jpg","a20":"art/a20.jpg","a21":"art/a21.jpg","a22":"art/a22.jpg","a23":"art/a23.jpg","a24":"art/a24.jpg","a25":"art/a25.jpg","a26":"art/a26.jpg","a27":"art/a27.jpg","a28":"art/a28.jpg","a29":"art/a29.jpg","a3":"art/a3.jpg","a4":"art/a4.jpg","a5":"art/a5.jpg","a6":"art/a6.jpg","a7":"art/a7.jpg","a8":"art/a8.jpg","a9":"art/a9.jpg","board0":"art/board0.jpg","board1":"art/board1.jpg","board2":"art/board2.jpg","city":"art/city.jpg","f0":"art/f0.jpg","f1":"art/f1.jpg","f2":"art/f2.jpg","f3":"art/f3.jpg","f4":"art/f4.jpg","f5":"art/f5.jpg","hero4":"art/hero4.jpg","hero5":"art/hero5.jpg","p0":"art/p0.jpg","p1":"art/p1.jpg","p2":"art/p2.jpg","p3":"art/p3.jpg","p4":"art/p4.jpg","p5":"art/p5.jpg","p6":"art/p6.jpg","p7":"art/p7.jpg","p8":"art/p8.jpg","ruin":"art/ruin.jpg","sky":"art/sky.jpg","t0":"art/t0.jpg","t1":"art/t1.jpg","t2":"art/t2.jpg","t3":"art/t3.jpg","t4":"art/t4.jpg","t5":"art/t5.jpg","t6":"art/t6.jpg","t7":"art/t7.jpg","t8":"art/t8.jpg"}, results=[{"title":"Old prices, open combat","r":{"count":1000,"wins":[474,246,157,123],"limit":0,"rounds":5310,"margin":4389}},{"title":"Old prices, capped combat","r":{"count":1000,"wins":[619,204,141,36],"limit":0,"rounds":5552,"margin":5899}},{"title":"Lower prices, fixed start","r":{"count":1000,"wins":[614,217,126,43],"limit":0,"rounds":5119,"margin":5241}},{"title":"Pass start clockwise","r":{"count":1000,"wins":[261,211,297,231],"limit":0,"rounds":5311,"margin":3241}},{"title":"Lowest score starts","r":{"count":1000,"wins":[285,216,276,223],"limit":0,"rounds":5352,"margin":3603}},{"title":"Old prices, final order","r":{"count":1000,"wins":[286,267,243,204],"limit":0,"rounds":5960,"margin":4167}},{"title":"No reserve guard","r":{"count":1000,"wins":[248,270,273,209],"limit":0,"rounds":5323,"margin":3692}},{"title":"Repeat raids allowed","r":{"count":1000,"wins":[220,266,240,274],"limit":0,"rounds":5298,"margin":3584}},{"title":"Uncapped upgrades","r":{"count":1000,"wins":[263,287,235,215],"limit":0,"rounds":5347,"margin":3618}},{"title":"Nephalim Gate / 4","r":{"count":1200,"wins":[316,336,283,265],"limit":0,"rounds":6382,"margin":4416}},{"title":"Nephalim Gate / 3","r":{"count":1200,"wins":[432,404,364],"limit":0,"rounds":6309,"margin":4601}},{"title":"Nephalim Gate / 2","r":{"count":1200,"wins":[602,598],"limit":0,"rounds":6178,"margin":5162}},{"title":"Starfall Armada / 4","r":{"count":1200,"wins":[277,349,302,272],"limit":0,"rounds":5658,"margin":3090}},{"title":"Starfall Armada / 3","r":{"count":1200,"wins":[360,447,393],"limit":0,"rounds":5593,"margin":3206}},{"title":"Starfall Armada / 2","r":{"count":1200,"wins":[605,595],"limit":0,"rounds":5513,"margin":3710}},{"title":"Spire Syndicate / 4","r":{"count":1200,"wins":[324,298,313,265],"limit":0,"rounds":6221,"margin":3959}},{"title":"Spire Syndicate / 3","r":{"count":1200,"wins":[423,414,363],"limit":0,"rounds":6155,"margin":4175}},{"title":"Spire Syndicate / 2","r":{"count":1200,"wins":[582,618],"limit":0,"rounds":6044,"margin":4778}}];
+const art={"a0":"art/a0.jpg","a1":"art/a1.jpg","a10":"art/a10.jpg","a11":"art/a11.jpg","a12":"art/a12.jpg","a13":"art/a13.jpg","a14":"art/a14.jpg","a15":"art/a15.jpg","a16":"art/a16.jpg","a17":"art/a17.jpg","a18":"art/a18.jpg","a19":"art/a19.jpg","a2":"art/a2.jpg","a20":"art/a20.jpg","a21":"art/a21.jpg","a22":"art/a22.jpg","a23":"art/a23.jpg","a24":"art/a24.jpg","a25":"art/a25.jpg","a26":"art/a26.jpg","a27":"art/a27.jpg","a28":"art/a28.jpg","a29":"art/a29.jpg","a3":"art/a3.jpg","a4":"art/a4.jpg","a5":"art/a5.jpg","a6":"art/a6.jpg","a7":"art/a7.jpg","a8":"art/a8.jpg","a9":"art/a9.jpg","board0":"art/board0.jpg","board1":"art/board1.jpg","board2":"art/board2.jpg","city":"art/city.jpg","f0":"art/f0.jpg","f1":"art/f1.jpg","f2":"art/f2.jpg","f3":"art/f3.jpg","f4":"art/f4.jpg","f5":"art/f5.jpg","floor0":"art/floor0.jpg","floor1":"art/floor1.jpg","floor2":"art/floor2.jpg","floor3":"art/floor3.jpg","floor4":"art/floor4.jpg","floor5":"art/floor5.jpg","floor6":"art/floor6.jpg","floor7":"art/floor7.jpg","floor8":"art/floor8.jpg","hero4":"art/hero4.jpg","hero5":"art/hero5.jpg","p0":"art/p0.jpg","p1":"art/p1.jpg","p2":"art/p2.jpg","p3":"art/p3.jpg","p4":"art/p4.jpg","p5":"art/p5.jpg","p6":"art/p6.jpg","p7":"art/p7.jpg","p8":"art/p8.jpg","ruin":"art/ruin.jpg","sky":"art/sky.jpg","t0":"art/t0.jpg","t1":"art/t1.jpg","t2":"art/t2.jpg","t3":"art/t3.jpg","t4":"art/t4.jpg","t5":"art/t5.jpg","t6":"art/t6.jpg","t7":"art/t7.jpg","t8":"art/t8.jpg"}, results=[{"title":"Old prices, open combat","r":{"count":1000,"wins":[474,246,157,123],"limit":0,"rounds":5310,"margin":4389}},{"title":"Old prices, capped combat","r":{"count":1000,"wins":[619,204,141,36],"limit":0,"rounds":5552,"margin":5899}},{"title":"Lower prices, fixed start","r":{"count":1000,"wins":[614,217,126,43],"limit":0,"rounds":5119,"margin":5241}},{"title":"Pass start clockwise","r":{"count":1000,"wins":[261,211,297,231],"limit":0,"rounds":5311,"margin":3241}},{"title":"Lowest score starts","r":{"count":1000,"wins":[285,216,276,223],"limit":0,"rounds":5352,"margin":3603}},{"title":"Old prices, final order","r":{"count":1000,"wins":[286,267,243,204],"limit":0,"rounds":5960,"margin":4167}},{"title":"No reserve guard","r":{"count":1000,"wins":[248,270,273,209],"limit":0,"rounds":5323,"margin":3692}},{"title":"Repeat raids allowed","r":{"count":1000,"wins":[220,266,240,274],"limit":0,"rounds":5298,"margin":3584}},{"title":"Uncapped upgrades","r":{"count":1000,"wins":[263,287,235,215],"limit":0,"rounds":5347,"margin":3618}},{"title":"Nephalim Gate / 4","r":{"count":1200,"wins":[316,336,283,265],"limit":0,"rounds":6382,"margin":4416}},{"title":"Nephalim Gate / 3","r":{"count":1200,"wins":[432,404,364],"limit":0,"rounds":6309,"margin":4601}},{"title":"Nephalim Gate / 2","r":{"count":1200,"wins":[602,598],"limit":0,"rounds":6178,"margin":5162}},{"title":"Starfall Armada / 4","r":{"count":1200,"wins":[277,349,302,272],"limit":0,"rounds":5658,"margin":3090}},{"title":"Starfall Armada / 3","r":{"count":1200,"wins":[360,447,393],"limit":0,"rounds":5593,"margin":3206}},{"title":"Starfall Armada / 2","r":{"count":1200,"wins":[605,595],"limit":0,"rounds":5513,"margin":3710}},{"title":"Spire Syndicate / 4","r":{"count":1200,"wins":[324,298,313,265],"limit":0,"rounds":6221,"margin":3959}},{"title":"Spire Syndicate / 3","r":{"count":1200,"wins":[423,414,363],"limit":0,"rounds":6155,"margin":4175}},{"title":"Spire Syndicate / 2","r":{"count":1200,"wins":[582,618],"limit":0,"rounds":6044,"margin":4778}}];
 const $=id=>document.getElementById(id),G=Game,{suits,modes,cards,beasts,score,cur,atk,def,has,coord,colors,harvest,total,styles}=G;
-// The chosen pair is cosmetic. Turns, targeting and bot behavior always use seat IDs.
+// Each pair contributes a floor family. Turn order and bot strategy stay with each seat.
 const explorers=[
  {name:'Rowan',hue:'Amber',color:'#ffca61',portrait:'p0',familiar:'Golden fox'},
  {name:'Mira',hue:'Teal',color:'#61e1d1',portrait:'p1',familiar:'Tide owl'},
@@ -58,7 +58,9 @@ function pdfLink(file,title,label,cl='btn print-guide'){
 const bookLink=(i,label,cl)=>pdfLink(pdfNames[i],modes[i].name+' - Print and Play',label,cl);
 const pawnLink=()=>pdfLink('nephalim-gate-two-more-explorers','Nephalim Gate - Two More Explorers','Green &amp; blue pawns <small>2 pages</small>');
 const familiarLink=()=>pdfLink('nephalim-gate-familiars','Nephalim Gate - Familiar Sheet','Familiar guide <small>1 page</small>');
-const boardLink=()=>pdfLink('nephalim-gate-board','Nephalim Gate - Sliding Board','Board only <small>2 pages</small>');
+const boardLink=()=>pdfLink('nephalim-gate-board','Nephalim Gate - Sliding Board','Board &amp; tiles <small>10 pages</small>');
+const posterLink=()=>pdfLink('nephalim-gate-one-piece','Nephalim Gate - One-Piece Board','One-piece board <small>19¼ in</small>');
+const baseLink=()=>`<a class="btn print-guide" href="${rootPDF}nephalim-gate-stands.zip" download="Nephalim Gate - Standee Holders.zip">${downloadIcon}3D standee bases <small>STL files</small></a>`;
 function printLibrary(){
  document.title='Print & Play · Nephalim Gate';
  document.body.classList.add('printing');
@@ -66,18 +68,20 @@ function printLibrary(){
  $('nav').innerHTML=`<a class="link print-back" href="${bookURL(launchMode)}">Back to game ${I('next')}</a>`;
  const main=document.querySelector('main');
  main.innerHTML=`<section class="shelf">
-  <div><h2>Print &amp; Play</h2><p>Print on US Letter at 100% scale. Use pages 1–13 and 15 for a complete set. Page 14 has optional card backs.</p></div>
-  <article class="panel featured"><img src="${art.board0}" alt="Sunken Archive sliding board"><div class="stack"><small class="tag">2–4 players · 12 VP</small><h3>Nephalim Gate</h3><p>Slide the floor of a buried library, recover artifacts and hunt the guardians of the gate.</p>
-   <div class="books">${bookLink(0,'Complete game · 15 pages','btn gold')}<a class="btn" href="${bookURL(0)}">Play game ${I('next')}</a></div>
-   <div class="extras">${boardLink()}${pawnLink()}${familiarLink()}</div></div></article>
-  <div><h3>More games for the same pieces</h3><p>If you already have the set, print pages 1–3 for the rules. Pages 4–5 add a matching board. For Spire Syndicate use the mats on pages 8, 9 and 15.</p></div>
-  <div class="shelf-pair">${[1,2].map(i=>`<article class="panel"><div class="landscape" style="background-image:linear-gradient(transparent,#041018ee),url(${art[modes[i].bg]})"><h3>${modes[i].name}</h3></div><div class="stack"><p>${modes[i].rule}</p><div class="books">${bookLink(i,'Full PDF · 15 pages')}<a class="link" href="${bookURL(i)}">Play game ${I('next')}</a></div></div></article>`).join('')}</div>
+  <div><h2>Print &amp; Play</h2><p>Print page 4 at 100% on US Letter and measure the scale bar. Pages 1–21 make the game. For optional card backs, print four copies of page 22.</p></div>
+  <article class="panel featured"><img src="${art.board0}" alt="Sunken Archive sliding board"><div class="stack"><small class="tag">2–4 players · 12 VP</small><h3>Nephalim Gate</h3><p>The 19¼-inch board fits six Letter sheets. Each 2½-inch floor tile carries its riders as it slides. The board and tile pack includes a full-size standee test.</p>
+   <div class="books">${bookLink(0,'Complete game · 22 pages','btn gold')}<a class="btn" href="${bookURL(0)}">Play game ${I('next')}</a></div>
+   <div class="extras">${boardLink()}${posterLink()}${baseLink()}${pawnLink()}${familiarLink()}</div></div></article>
+  <div><h3>More games for the same pieces</h3><p>If you already have the set, print pages 1–3 for the rules. Pages 5–10 add a matching board. For Spire Syndicate, use the mats on pages 15–17.</p></div>
+  <div class="shelf-pair">${[1,2].map(i=>`<article class="panel"><div class="landscape" style="background-image:linear-gradient(transparent,#041018ee),url(${art[modes[i].bg]})"><h3>${modes[i].name}</h3></div><div class="stack"><p>${modes[i].rule}</p><div class="books">${bookLink(i,'Full PDF · 22 pages')}<a class="link" href="${bookURL(i)}">Play game ${I('next')}</a></div></div></article>`).join('')}</div>
  </section>`
 }
 let g,cfg,historyList=[],action='walk',moves=[],choices=[],paused=false,speed=680,loop,music=true,ac,dialogFn=null,labToken=0,source=null,draft,marketColor,flash='';
 function sound(kind){if(!music)return;try{ac??=new AudioContext();if(ac.state==='suspended')ac.resume();let f=({buy:[392,523,659],end:[392,294],hit:[135,92],slide:[247,330],use:[440,659],win:[330,440,494,659],focus:[554,830]})[kind]||[392];f.forEach((freq,i)=>{let osc=ac.createOscillator(),vol=ac.createGain(),t=ac.currentTime+i*.07;osc.type='sine';osc.frequency.value=freq;osc.connect(vol);vol.connect(ac.destination);vol.gain.setValueAtTime(.0001,t);vol.gain.exponentialRampToValueAtTime(.085,t+.014);vol.gain.exponentialRampToValueAtTime(.0001,t+.32);osc.start(t);osc.stop(t+.35)})}catch{}}
 function save(){try{localStorage.setItem(saveKey,JSON.stringify({g,cfg,historyList,music,speed}))}catch{}}
-function start(c){cfg=assignRoster(c);g=G.create(cfg);historyList=[];action='walk';source=null;paused=false;flash='';draw();save()}
+function start(c){
+ const roster=c.roster||modes[c.mode].set.map(i=>G.pawnFamilies.indexOf(i));
+ cfg=assignRoster({...c,roster});Object.assign(cfg,G.floorChoice(cfg));g=G.create(cfg);historyList=[];action='walk';source=null;paused=false;flash='';draw();save()}
 function human(){return cfg.seats[g.turn]===0}
 function modal(title,content,wide=false){clearTimeout(loop);$('dtitle').textContent=title;$('dcontent').innerHTML=content;dlg.className=wide?'wide':'';if(!dlg.open)dlg.showModal();dlg.scrollTop=0}
 function dismiss(){labToken++;dlg.close();schedule()}
@@ -126,9 +130,12 @@ function cell(i){
  const riding=from!==null&&from===i,arrow=hot&&from!==null;
  const dir=arrow?({1:0,7:90,'-1':180,'-7':270})[i-from]:0;
  const marker=arrow?`<span class="slide-target" style="transform:rotate(${dir}deg)">${I('next')}</span>`:hot?'<i class="ring"></i>':'';
- return `<button data-cell="${i}" class="cell ${riding?'carriage':''} ${arrow?'track':''} ${c===-1?'void':'tile'} ${hot?'hot walkable':''} ${on.length?'occupied':''} ${action==='hit'?'danger':''}" style="${c===-1?'':'background-image:url('+art['t'+c]+')'}" onclick="chooseCell(${i})" onmouseenter="hint(${i})" onmouseleave="hint()" onfocus="hint(${i})" onblur="hint()" aria-label="${t}" ${c<0&&!hot?'tabindex="-1"':''}>${tokens}${marker}${on.length>4?'<span class="more">+'+(on.length-4)+'</span>':''}</button>`
+ return `<button data-cell="${i}" class="cell ${riding?'carriage':''} ${arrow?'track':''} ${c===-1?'void':'tile'} ${hot?'hot walkable':''} ${on.length?'occupied':''} ${action==='hit'?'danger':''}" style="${c===-1?'':'background-image:url('+art['floor'+c]+')'}" onclick="chooseCell(${i})" onmouseenter="hint(${i})" onmouseleave="hint()" onfocus="hint(${i})" onblur="hint()" aria-label="${t}" ${c<0&&!hot?'tabindex="-1"':''}>${tokens}${marker}${on.length>4?`<span class="more" title="See everyone here" onclick="event.stopPropagation();inspectTile(${i})">+${on.length-4}</span>`:''}</button>`
 }
-function tileText(i){return [coord(i),suits[g.grid[i]]||(g.grid[i]===6?'Gate':'Gap'),...at(i).map(p=>p.name)].join(' · ')}
+function tileText(i,short=false){
+ const riders=at(i);
+ return [coord(i),suits[g.grid[i]]||(g.grid[i]===6?'Gate':'Gap'),...(short&&riders.length>2?[riders.length+' riders']:riders.map(p=>p.name))].join(' · ')
+}
 function hint(i){
  let p=cur(g),msg=g.end?'Game over. Select Results to see the final scores.':!human()?g.log[0].t:typeof action==='number'?cards[action].name+' · '+(action===21&&source===null?'Choose a tile to slide.':callsFamiliar(action)?'Place your familiar on a highlighted tile.':'Choose a highlighted destination.'):g.ap===0&&!choices.length?'End your turn to harvest surrounding tiles.':({walk:choices.length?'Choose a highlighted tile to move.':'Slide your tile or end your turn.',slide:'Follow a lit arrow to slide your tile and all its riders.',hit:'Select a marked target to attack.'})[action];
  if(human()&&flash&&!g.end)msg=flash;
@@ -138,11 +145,11 @@ function hint(i){
   for(const axis of $('coords').children)axis.children[axis.matches('.left,.right')?Math.floor(i/7):i%7].classList.add('lit');
  }
  if(i!=null&&(g.grid[i]>=0||pickable(i).length)){
-  msg=tileText(i);let opt=pickable(i)[0];if(opt)msg+=' · '+(action==='walk'?'Move':action==='slide'?'Slide':action==='hit'?'Attack':'Use')+' '+opt.cost+' AP'+(opt.target!=null&&action==='walk'?' + hit':'');
+  msg=tileText(i,true);let opt=pickable(i)[0];if(opt)msg+=' · '+(action==='walk'?'Move':action==='slide'?'Slide':action==='hit'?'Attack':'Use')+' '+opt.cost+' AP'+(opt.target!=null&&action==='walk'?' + hit':'');
  }
  $('hint').innerHTML=I('info')+'<span>'+msg+'</span>'
 }
-function resources(p){return '<div class="res">'+g.set.map(c=>fig(c,p.r[c])).join('')+'</div>'}
+function resources(p){return '<div class="res">'+g.set.map(c=>`<span class="fig" title="${suits[c]}"><span class="resource-floor">${img('floor'+c)}${img('t'+c)}</span>${p.r[c]}</span>`).join('')+'</div>'}
 function renderRight(p,you){
  let b=filter('buy').length,h=harvest(g,p);
  const act=(k,ic,label,click,tip)=>btn(click||"pickAction('"+k+"')",I(ic)+label+(filter(k)[0]?.cost===0?'<span class="free">FREE</span>':''),'btn '+(k===action?'selected':''),!you||!filter(k).length,tip);
@@ -199,7 +206,7 @@ function inspect(i){
 }
 function creature(m){return `<div class="flex field" style="--pc:${pics[m.owner]||colors[m.color]}">${img(pawnArt(m),'portrait')}<div class="fill"><strong>${m.name}</strong> · ${coord(m.at)}${m.owner>=0?'<br><small>'+companionNames[m.owner]+' · Speed 2</small>':''}<br><small>${m.hp} HP · ${suits[m.color]} · ${m.atk} attack · ${m.armor} armor · ${m.vp} VP</small></div></div>`}
 function inspectTile(i){
- let c=g.grid[i];modal(coord(i)+' · '+(suits[c]||'Neutral gate'),`<div class="flex">${img('t'+c,'portrait')}<p>${c===6?'This tile cannot slide. It adds nothing to a harvest.':'This tile produces 1 '+suits[c]+' for anyone harvesting here or one edge away.'}</p></div>${at(i).map(p=>p.id<10?heroRow(p):creature(p)).join('')}${btn('dismiss()','Back to board','btn')}`)
+ let c=g.grid[i];modal(coord(i)+' · '+(suits[c]||'Neutral gate')+(at(i).length>1?' · '+at(i).length+' riders':''),`<div class="flex">${img('floor'+c,'portrait')}<p>${c===6?'This tile cannot slide. It adds nothing to a harvest.':'This tile produces 1 '+suits[c]+' for anyone harvesting here or one edge away.'}</p></div>${at(i).map(p=>p.id<10?heroRow(p):creature(p)).join('')}${btn('dismiss()','Back to board','btn')}`)
 }
 function bestiary(){modal('Gate watch',`<p>${g.ms.length?'Creatures act newest first.':'No creatures in play.'} The next guardian is level ${Math.min(5,g.wave+1)}.</p>${g.ms.map(creature).join('')}<div class="tag">Guardians</div>${beasts.map(m=>`<div class="flex">${img('p'+(m.level+3),'portrait')}<div><strong>${m.level} · ${m.name}</strong> · ${m.hp} HP · ${m.speed} steps · ${m.atk} attack · ${m.vp} VP<p class="sub">${m.text}</p></div></div>`).join('')}${btn("guide(2)",'Creature rules','link')}`)}
 function trade(){let t=filter('trade');modal('Trade resources',`<p>Once per turn, spend 1 AP and two matching resources for one of a different color.</p>${resources(cur(g))}<div class="two">${t.map(o=>btn('execute('+moves.indexOf(o)+')',fig(o.src,2)+I('next')+fig(o.c,1),'btn')).join('')}</div>`)}
@@ -232,9 +239,26 @@ function activate(id){
  if(arr[0].to==null){execute(moves.indexOf(arr[0]));return}
  dismiss();pickAction(id)
 }
-function newGame(){draft={...cfg,roster:[...cfg.roster],seats:[...cfg.seats],set:[...cfg.set],seed:freshSeed()};setup()}
+function newGame(){draft={...cfg,roster:[...cfg.roster],seats:[...cfg.seats],set:[...cfg.set],extra:[...(cfg.extra||[])],seed:freshSeed()};setup()}
 function setCount(n){draft.n=n;draft.seats=Array.from({length:n},(_,i)=>draft.seats[i]??1);setup()}
-function suitToggle(c){let set=draft.set;if(set.includes(c))set.splice(set.indexOf(c),1);else if(set.length<4)set.push(c);setup(true)}
+function setExtra(index,family){
+ if(!draft.owned.includes(family)&&!draft.extra.includes(family)){
+  draft.extra[index]=family;setup(!!dlg.querySelector('details[open]'));$('extra'+index).focus({preventScroll:true})
+ }
+}
+function floorDraft(d){
+ const who=c=>explorers[G.pawnFamilies.indexOf(c)];
+ const extra=d.extra.map((c,i)=>{
+  const label=d.n===3?'Shared extra color':'Player '+(i+1)+' · '+explorers[d.roster[i]].name+'’s extra color';
+  const options=suits.map((name,k)=>d.owned.includes(k)||k!==c&&d.extra.includes(k)?'':`<option value="${k}" ${c===k?'selected':''}>${who(k).hue} · ${name}</option>`).join('');
+  return `<label class="extra-pick"><span>${label}</span><span class="flex">${img('floor'+c)}<select id="extra${i}" onchange="setExtra(${i},+this.value)">${options}</select></span></label>`
+ }).join('');
+ const group=d.owned.map((c,i)=>`<span class="floor-choice" style="--pc:${who(c).color}">${img('floor'+c)}<span><b>${who(c).name}</b><small>${suits[c]}</small></span></span>`).join('');
+ return `<section class="floor-draft"><div class="row"><span class="tag">Floor colors</span><small>4 tiles per color</small></div>
+ <div class="group-tiles n${d.n}">${group}</div>
+ ${extra?'<div class="group-extras">'+extra+'</div>':''}
+ <p class="sub">${d.n===4?'Each pawn adds its color.':d.n===3?'Each pawn adds its color. Choose the fourth together.':'Each pawn adds its color. Each player picks one more.'} ${d.set.includes(5)?'Violet lets everyone summon a familiar.':'Include violet to summon familiars.'}</p></section>`
+}
 function pairImages(k){
  return `<span class="pair-pics">${img(explorers[k].portrait)}${img('f'+k)}</span>`
 }
@@ -253,10 +277,10 @@ function pairMenu(i){
   const j=draft.roster.indexOf(k),taken=j<draft.n,active=i===j;
   const tag=active?'Selected':taken?'Swap with P'+(j+1):'Choose';
   return `<button style="--pc:${e.color}" data-pawn="${k}" aria-pressed="${active}" class="pair-choice" onclick="choosePair(${i},${k},${open})">
-    ${pairImages(k)}<strong>${e.name}</strong><span>${e.familiar}</span><small>${e.hue} · ${tag}</small>
+    ${pairImages(k)}<strong>${e.name}</strong><span>${e.familiar}</span><span class="floor-badge">${img('floor'+G.pawnFamilies[k])} ${suits[G.pawnFamilies[k]]}</span><small>${e.hue} · ${tag}</small>
   </button>`
  }).join('');
- modal('Player '+(i+1)+' · Choose a pawn',`<p>Pick an explorer and their familiar. All six colors play by the same rules. Choosing another player’s pair swaps your pawns.</p><div class="pair-grid">${choices}</div>${btn('setup('+open+')','Back to setup','btn')}`,true);
+ modal('Player '+(i+1)+' · Choose a pawn',`<p>Each pawn adds its color to the floor. Everyone can use all four colors. Picking another player’s pawn swaps your pairs.</p><div class="pair-grid">${choices}</div>${btn('setup('+open+')','Back to setup','btn')}`,true);
  dlg.querySelector('[aria-pressed="true"]').focus({preventScroll:true})
 }
 function choosePair(i,k,open){
@@ -265,19 +289,20 @@ function choosePair(i,k,open){
  setup(open);$('pair'+i).focus({preventScroll:true})
 }
 function setup(open=false){
- let d=draft,m=modes[d.mode];modal('New game',`<div class="campaign" style="background-image:linear-gradient(0deg,#04141def,transparent),url(${art[m.bg]})"><h3>${m.map}</h3><small>${m.rule}</small></div>
+ let d=draft,m=modes[d.mode];Object.assign(d,G.floorChoice(d));modal('New game',`<div class="campaign" style="background-image:linear-gradient(0deg,#04141def,transparent),url(${art[m.bg]})"><h3>${m.map}</h3><small>${m.rule}</small></div>
  <div class="row"><span class="tag">Players</span><div class="tabs">${[2,3,4].map(i=>btn('setCount('+i+')',i,'btn '+(d.n===i?'selected':''))).join('')}</div></div>
  <div class="seat-grid">${d.seats.map(seatTile).join('')}</div>
  <div class="tabs">${btn('fillSeats(0)','All human','btn small')}${btn('fillSeats(1)','Watch bots','btn small')}${btn('fillSeats(2)','Solo vs bots','btn small')}</div>
- <details ${open?'open':''}><summary>Tile families & layout · ${d.set.length} of 4</summary><p class="sub">Deselect a family to replace it. Each match shuffles the four colors on the original pattern.</p><div class="tabs" style="margin:10px 0">${suits.map((v,i)=>btn('suitToggle('+i+')',img('t'+i)+v,'btn '+(d.set.includes(i)?'selected':''),!d.set.includes(i)&&d.set.length===4)).join('')}</div><div class="two"><label>Layout<select onchange="draft.shuffle=!!+this.value">${opts(['Original pattern','Shuffle outer tiles'],d.shuffle?1:0)}</select></label><label>Random seed<input type="number" min="0" max="4294967295" value="${d.seed}" onchange="draft.seed=Number(this.value)>>>0"></label></div></details>
+ ${floorDraft(d)}
+ <details ${open?'open':''}><summary>Layout &amp; random seed</summary><p class="sub">The four colors are shuffled across the starting groups. Everyone can use every color.</p><div class="two"><label>Layout<select onchange="draft.shuffle=!!+this.value">${opts(['Original pattern','Shuffle outer tiles'],d.shuffle?1:0)}</select></label><label>Random seed<input type="number" min="0" max="4294967295" value="${d.seed}" onchange="draft.seed=Number(this.value)>>>0"></label></div></details>
  ${btn('launch()','Start game '+I('next'),'btn gold',d.set.length!==4)}<small>Starting replaces the current game. Close this window to resume.</small>`,true)
 }
 function fillSeats(t){draft.seats=draft.seats.map((_,i)=>t===0?0:t===1?i+1:i===0?0:i+1);setup()}
 function launch(){dismiss();start(draft)}
 const rules=[
- ['Take a turn',`<h3>Choose your pawn</h3><p>In New game, select Change beside any explorer. Each color has its own familiar. Choose any pair, even if its color is missing from the floor. To call a familiar, include Summoning among the four active families.</p>${pawnLink()}<h3>Collect artifacts and hunt guardians</h3><p>Reach the victory point goal first. Count artifact levels and trophy points${launchMode===2?', plus 2 VP per spire':''}. At the end of round 18, highest score wins and ties share victory.</p>
+ ['Take a turn',`<h3>Choose your pawn</h3><p>In New game, select Change beside any explorer. Each color has its own familiar. Each pawn adds four matching floor tiles. With four players the pawns set all four colors. With three, choose one unused color together. With two, each player adds a different unused color. All four colors are shared. To summon a familiar, include violet by choosing Lyra or adding violet as an extra color.</p>${pawnLink()}<h3>Collect artifacts and hunt guardians</h3><p>Reach the victory point goal first. Count artifact levels and trophy points${launchMode===2?', plus 2 VP per spire':''}. At the end of round 18, highest score wins and ties share victory.</p>
  <h3>Spend up to 5 action points</h3><p><strong>Move · 1 AP.</strong> Step onto any touching tile, even diagonally. Entering an enemy’s tile includes a free hit on one eligible occupant. Select the highlighted destination.</p>
- <p><strong>Slide · ${launchMode===1?'First free, then 1 AP':'1 AP'}.</strong> Follow an arrow into an empty space one edge away. The tile and its riders move together. The gate stays at D4. Read columns A–G and rows 1–7 along the edges.${launchMode===1?' Gain one matching resource on the first slide of each turn.':''}</p>
+ <p><strong>Slide · ${launchMode===1?'First free, then 1 AP':'1 AP'}.</strong> Follow an arrow into an empty space one edge away. The tile and its riders move together. The stone well is the fixed gate at D4. To see a crowd, tap the + count or press Shift+Enter on the tile. Read columns A–G and rows 1–7 along the edges.${launchMode===1?' Gain one matching resource on the first slide of each turn.':''}</p>
  <p><strong>Gather · 1 AP.</strong> Take one resource matching your current colored tile, once a turn. <strong>Trade · 1 AP.</strong> Exchange two matching resources for one of a different active color, once a turn.</p>
  <p><strong>Attack · 1 AP.</strong> Hit on your tile or one edge away. <strong>Artifacts · 2 AP to buy.</strong> Pay the listed resources. Use owned powers for their printed AP cost.</p>
  <h3>End turn to harvest</h3><p>Take one resource from your tile and each tile sharing an edge. The gate produces nothing. Your harvest preview updates as you move. Up to two unspent AP become temporary shield. Everyone plays once counterclockwise, then creatures act. The lowest score starts the next round, with random ties.</p>`],
@@ -307,7 +332,7 @@ async function runLab(){
  }
  if(token===labToken)live.innerHTML=outcome(sum,modes[conf.mode].name)+'<small>Seed '+conf.seed+' · '+['Balanced','Mixed','Hunters','Collectors','Raiders'][s]+' · '+conf.opt.order+' start. Tied games split credit.</small>'
 }
-document.addEventListener('keydown',e=>{if(!g||dlg.open||e.ctrlKey||e.metaKey||e.altKey)return;if(e.key==='Escape'&&human())pickAction('walk');if(e.key.toLowerCase()==='z')undo()});
+document.addEventListener('keydown',e=>{if(!g||dlg.open||e.ctrlKey||e.metaKey||e.altKey)return;if(e.key==='Enter'&&e.shiftKey&&e.target.matches('.cell.tile')){e.preventDefault();inspectTile(+e.target.dataset.cell);return}if(e.key==='Escape'&&human())pickAction('walk');if(e.key.toLowerCase()==='z')undo()});
 document.addEventListener('pointerdown',()=>{if(g&&!human())clearTimeout(loop)},true);document.addEventListener('pointerup',()=>{if(g&&!human())schedule()},true);document.addEventListener('pointercancel',()=>{if(g&&!human())schedule()},true);
 if(params.has('print')) printLibrary();
 else {
@@ -317,6 +342,8 @@ else {
   if(saved?.g?.mode===launchMode)restore=saved;
  }catch{}
  if(restore){
-  ({g,cfg,music,speed,historyList}=restore);cfg=assignRoster(cfg);paused=!human();draw();if(g.end)winner()
+  ({g,cfg,music,speed,historyList}=restore);cfg=assignRoster(cfg);
+  // A saved position keeps its board. A later new game or rematch uses the pawn rule.
+  paused=!human();draw();if(g.end)winner()
  }else start({n:4,mode:launchMode,seed:20004,seats:[0,1,2,3],set:modes[launchMode].set});
 }

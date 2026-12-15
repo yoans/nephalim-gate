@@ -7,6 +7,18 @@ const modes=[
  {name:'Starfall Armada',map:'The Astral Sea',team:'Captains',goal:10,set:[0,3,4,5],bg:'sky',rule:'Race to 10 VP. Your first slide each turn is free and pays one resource of the tile you ride.',story:'The stars are islands and the currents between them run with gold. Sail the broken fleet through the maelstrom before a rival takes the charts.'},
  {name:'Spire Syndicate',map:'The Cloud Exchange',team:'Mages',goal:12,set:[1,3,2,4],bg:'city',rule:'Race to 12 VP. On a colored tile, spend 2 AP and one of each color to build a spire for 2 VP. Limit two per mage.',story:'Above the fog, rival firms of wizards fight for the skyline. Convert a full set of reagents into a new tower before the clouds close in.'}
 ];
+// Pawn order matches the portrait roster. Floor order stays independent of seat order.
+const pawnFamilies=[3,4,0,5,2,1];
+function floorChoice({mode=0,n=4,roster,extra=[],set=modes[mode].set}){
+ const owned=roster.slice(0,n).map(id=>pawnFamilies[id]);
+ if(n<2||n>4||owned.length!==n||owned.includes(undefined)||new Set(owned).size!==n)throw Error('Pick distinct pawns');
+ const pool=[...new Set([...set,...modes[mode].set,...pawnFamilies])].filter(i=>pawnFamilies.includes(i)&&!owned.includes(i));
+ const picks=Array.from({length:4-n},(_,i)=>pool.includes(extra[i])&&extra.indexOf(extra[i])===i?extra[i]:null);
+ for(let i=0;i<picks.length;i++)if(picks[i]===null)picks[i]=pool.find(c=>!picks.includes(c));
+ const order=[...new Set([...modes[mode].set,...pawnFamilies])];
+ return {owned,extra:picks,set:order.filter(i=>owned.includes(i)||picks.includes(i))};
+}
+
 const cards=[
  ['Brass Knuckles',0,'Add 1 to your first hit each turn.'],
  ['Long Sword',1,'Hit a target on a touching tile, including diagonals, for attack +1.'],
@@ -53,7 +65,8 @@ function rand(g){g.seed=(Math.imul(1664525,g.seed)+1013904223)>>>0;return g.seed
 function pick(g,list){return list[Math.floor(rand(g)*list.length)]}
 const zero=()=>[0,0,0,0,0,0],total=a=>a.reduce((s,n)=>s+n,0),score=p=>p.trophies+p.spires*2+p.cards.reduce((s,id)=>s+cards[id].vp,0),has=(p,id)=>p.cards.includes(id),atk=p=>p.power+Number(has(p,0)&&!p.hits),def=p=>p.wall+Number(has(p,5)),cur=g=>g.ps[g.turn],price=(g,id)=>g.opt.price[id%5],canBuy=(g,p,a)=>p.r[a.c]>=price(g,a.id)&&!has(p,a.id);
 function log(g,t,k=-1){if(g.log){g.log.unshift({t,k,round:g.round});if(g.log.length>150)g.log.pop()}}
-function create({mode=0,n=4,set=modes[mode].set,seed=1,opt={},record=true,names=[],shuffle=false}={}){
+function create({mode=0,n=4,set=modes[mode].set,seed=1,opt={},record=true,names=[],shuffle=false,roster,extra}={}){
+ if(roster)set=floorChoice({mode,n,roster,extra,set}).set;
  const g={mode,n,set:[...set],seed:seed>>>0,original:seed>>>0,opt:{...std,...opt},round:1,turn:0,first:0,step:0,ps:[],ms:[],wave:0,lastId:9,grid:Array(49).fill(-1),log:record?[]:null,open:false,end:false,winners:[],extra:0,metrics:{buys:0,kills:0,raids:0,stolen:0,uses:0,slides:0,hits:0}};
  let legend=[...set];if(g.opt.mixColors)for(let i=3;i>0;i--){let j=Math.floor(rand(g)*(i+1));[legend[i],legend[j]]=[legend[j],legend[i]]}const seq=layout.map(c=>c<0?6:legend[c]);
  if(shuffle){const ids=pos.map((a,i)=>i).filter(i=>taxi(pos[i],24)>1);for(let i=ids.length-1;i>0;i--){const a=ids[i],b=ids[Math.floor(rand(g)*(i+1))];[seq[a],seq[b]]=[seq[b],seq[a]]}}
@@ -265,7 +278,7 @@ function batch(cfg,count,start=0){
  }
  return res
 }
-return {suits,colors,modes,cards,beasts,high,low,std,pos,layout,spaces,near,touch,coord,taxi,dist,zero,total,score,has,atk,def,cur,price,canBuy,create,harvest,report,spawn,options,apply,styles,bot,play,batch}
+return {suits,colors,modes,pawnFamilies,floorChoice,cards,beasts,high,low,std,pos,layout,spaces,near,touch,coord,taxi,dist,zero,total,score,has,atk,def,cur,price,canBuy,create,harvest,report,spawn,options,apply,styles,bot,play,batch}
 })();
 if(typeof module!=='undefined')module.exports=Game;
 
