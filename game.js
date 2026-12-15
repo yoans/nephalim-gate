@@ -61,7 +61,7 @@ const familiarLink=()=>pdfLink('nephalim-gate-familiars','Nephalim Gate - Famili
 const boardLink=()=>pdfLink('nephalim-gate-board','Nephalim Gate - Sliding Board','Board &amp; tiles <small>12 pages</small>');
 const posterLink=()=>pdfLink('nephalim-gate-one-piece','Nephalim Gate - One-Piece Board','One-piece board <small>19¼ in</small>');
 const baseLink=()=>`<a class="btn print-guide" href="${rootPDF}nephalim-gate-stands.zip" download="Nephalim Gate - Standee Holders.zip">${downloadIcon}3D standee bases <small>STL files</small></a>`;
-const aidsLink=()=>pdfLink('nephalim-gate-table-aids','Nephalim Gate - Table Aids','Table aids &amp; practice <small>3 pages</small>');
+const aidsLink=()=>pdfLink('nephalim-gate-table-aids','Nephalim Gate - Table Aids','Table aids &amp; practice <small>4 pages</small>');
 const reserveLink=()=>pdfLink('nephalim-gate-reserve-tiles','Nephalim Gate - Reserve Tiles','Spare tiles &amp; counters <small>3 pages</small>');
 const matLink=()=>pdfLink('nephalim-gate-player-mats','Nephalim Gate - Player Mats','Full size · 6 pages','btn gold');
 const compactLink=()=>pdfLink('nephalim-gate-compact-mats','Nephalim Gate - Compact Mats','Two per sheet · 3 pages','btn');
@@ -84,9 +84,9 @@ function printLibrary(){
  $('nav').innerHTML=`<a class="link print-back" href="${bookURL(launchMode)}">Back to game ${I('next')}</a>`;
  const main=document.querySelector('main');
  main.innerHTML=`<section class="shelf">
-  <div><h2>Print &amp; Play</h2><p>Print page 4 at 100% on US Letter and measure the scale bar. Print pages 1–16, your chosen mats from 17–22, then cards on 23–26. For backs, print page 27 four times. Page 28 gives everyone turn and hit cards. Learn with the two practice rounds on page 29.</p></div>
-  <article class="panel featured"><img src="${art.board0}" alt="Sunken Archive sliding board"><div class="stack"><small class="tag">2–4 players · 12 VP</small><h3>Nephalim Gate</h3><p>The 19¼-inch board fits six Letter sheets. Each 2½-inch floor tile carries its riders as it slides. Already have the board? Table aids &amp; practice includes the reference cards, a worked example and the updated creature tracker.</p>
-   <div class="books">${bookLink(0,'Complete game · 29 pages','btn gold')}<a class="btn" href="${bookURL(0)}">Play game ${I('next')}</a></div>
+  <div><h2>Print &amp; Play</h2><p>Print page 4 at 100% on US Letter and measure the scale bar. Print pages 1–16, your chosen mats from 17–22, then cards on 23–26. For backs, print page 27 four times. Page 28 gives everyone turn and hit cards. Play two practice rounds on page 29. Keep page 30 beside the tracker to run creatures.</p></div>
+  <article class="panel featured"><img src="${art.board0}" alt="Sunken Archive sliding board"><div class="stack"><small class="tag">2–4 players · 12 VP</small><h3>Nephalim Gate</h3><p>The 19¼-inch board fits six Letter sheets. Each 2½-inch floor tile carries its riders as it slides. Already have the board? Table aids &amp; practice includes the reference cards, a worked example and the creature tracker with a guide to every chase.</p>
+   <div class="books">${bookLink(0,'Complete game · 30 pages','btn gold')}<a class="btn" href="${bookURL(0)}">Play game ${I('next')}</a></div>
    <div class="extras">${aidsLink()}${boardLink()}${reserveLink()}${posterLink()}${baseLink()}${pawnLink()}${familiarLink()}</div></div></article>
   <article class="panel mat-shelf" id="mats">
    <button class="mat-art" onclick="expandMat()" aria-label="Enlarge selected player mat" aria-haspopup="dialog"><img id="mat-preview" width="1080" height="810" alt=""><span aria-hidden="true">＋</span></button>
@@ -98,8 +98,8 @@ function printLibrary(){
    </div>
   </article>
   <dialog id="mat-zoom" aria-label="Player mat preview" onclick="this.close()"><img alt=""><button autofocus>Close</button></dialog>
-  <div><h3>More games for the same pieces</h3><p>If you already have the set, print pages 1–3 for the rules. Pages 5–10 add a matching board. Choose mats from pages 17–22 of the matching PDF for its scoring and turn reminders.</p></div>
-  <div class="shelf-pair">${[1,2].map(i=>`<article class="panel"><div class="landscape" style="background-image:linear-gradient(transparent,#041018ee),url(${art[modes[i].bg]})"><h3>${modes[i].name}</h3></div><div class="stack"><p>${modes[i].rule}</p><div class="books">${bookLink(i,'Full PDF · 28 pages')}<a class="link" href="${bookURL(i)}">Play game ${I('next')}</a></div></div></article>`).join('')}</div>
+  <div><h3>More games for the same pieces</h3><p>If you already have the set, print pages 1–3 for the rules. Pages 5–10 add a matching board. Choose mats from pages 17–22 of the matching PDF for its scoring and turn reminders. Give each player the two cards from page 28 and keep the creature guide on page 29 by the board.</p></div>
+  <div class="shelf-pair">${[1,2].map(i=>`<article class="panel"><div class="landscape" style="background-image:linear-gradient(transparent,#041018ee),url(${art[modes[i].bg]})"><h3>${modes[i].name}</h3></div><div class="stack"><p>${modes[i].rule}</p><div class="books">${bookLink(i,'Full PDF · 29 pages')}<a class="link" href="${bookURL(i)}">Play game ${I('next')}</a></div></div></article>`).join('')}</div>
  </section>`
  chooseMat(0)
  if(location.hash==='#mats')requestAnimationFrame(()=>document.getElementById('mats').scrollIntoView({block:'center'}))
@@ -146,7 +146,7 @@ function summonNote(p,info){
 }
 function summonHelp(p,owned){
  const pet=g.ms.find(m=>m.owner===p.id);
- if(pet)return summonNote(p,`In play at ${coord(pet.at)} · ${pet.hp} HP · ${pet.atk} attack. You can have one familiar at a time.`);
+ if(pet)return summonNote(p,`At ${coord(pet.at)} · ${pet.hp} HP · ${pet.atk} attack. It chases rivals automatically and ignores you.`);
  if(p.cards.some(callsFamiliar))return summonNote(p,'Use your card in Owned for 2 AP. Choose a highlighted tile. Diagonals count.');
  const available=[25,26,29].filter(id=>!G.owner(g,id)).map(id=>cards[id].name);
  return summonNote(p,available.length?'Buy a summoning card, then pay 2 AP to use it. Available now · '+available.join(', ')+'.':'All three summoning cards are held. You need to steal one or wait for one to return to market.')
@@ -202,9 +202,9 @@ function explain(k){
 function gateTiming(){
  if(g.round===g.opt.limit)return 'Final round. Highest VP wins after the last turn. No creature phase.';
  const count=g.ms.filter(m=>m.owner<0).length;
- if(!g.open)return 'First purchase wakes the gate. A guardian arrives at round end.';
- if(count===3)return 'Three guardians in play. They act at round end, newest first.';
- return 'At round end, a guardian arrives at D4 and acts immediately.'
+ if(!g.open)return 'After the first purchase, a guardian joins at round end.';
+ if(count===3)return 'All three guardians are here. Creatures act automatically at round end.';
+ return 'A guardian joins at D4 at round end. Creatures act automatically.'
 }
 function powerBlock(id,p=cur(g)){
  const a=cards[id],gate=p.at===24,pet=g.ms.some(m=>m.owner===p.id);
@@ -366,6 +366,7 @@ function afterAction(o,p,wasOpen){
   if(cards[o.id].ap&&G.options(g).some(x=>x.id===o.id&&x.k==='use'))return cards[o.id].name+' is ready. Open Artifacts → Owned to use it.';
   return cards[o.id].name+' · +'+cards[o.id].vp+' VP. Base shield refreshes next turn.'
  }
+ if(o.k==='use'&&callsFamiliar(o.id))return companionNames[p.id]+' is at '+coord(o.to)+'. '+(g.round===g.opt.limit?'No creature phase this round.':'It will chase a rival automatically at round end.');
  if(isHit(o)||o.k==='use')return g.log[0].t;
  if(o.k==='focus')return 'Gathered 1 '+suits[o.c]+' resource. End turn still harvests your tile and its edge neighbors.';
  if(o.k==='slide')return (o.cost?'Everyone on the tile moved.':'Free slide · +1 '+suits[g.grid[p.at]]+'.')+' Check your new harvest before ending.';
@@ -409,7 +410,7 @@ function commit(o){
  }
  if(g.end)winner();
  else if(o.k==='buy'&&human()&&callsFamiliar(o.id)&&moves.some(v=>v.k==='use'&&v.id===o.id)){
-  modal('Summon your familiar?',`${summonNote(cur(g),cards[o.id].text)}<p>You have ${g.ap} AP left. Choose a highlighted tile after selecting Summon. You can also use this card later from Artifacts → Owned.</p>${btn('activate('+o.id+')','Summon now · 2 AP','btn gold')}${btn('dismiss()','Later','btn')}`)
+  modal('Summon your familiar?',`${summonNote(cur(g),cards[o.id].text)}<p>You have ${g.ap} AP left. Choose a highlighted tile after selecting Summon. ${g.round===g.opt.limit?"This final round has no creature phase.":"At round end your familiar automatically chases the nearest rival and hits if it reaches them."} You can also use this card later from Artifacts → Owned.</p>${btn('activate('+o.id+')','Summon now · 2 AP','btn gold')}${btn('dismiss()','Later','btn')}`)
  }
  else if(o.k==='end'&&human()&&cfg.seats.filter(b=>!b).length>1&&prev!==g.turn)modal('Pass to '+cur(g).name,`<div class="mid" style="--pc:${pics[g.turn]}">${avatar(cur(g))}<h2>Round ${g.round}</h2></div>${btn('dismiss()','Start turn','btn gold')}`)
 }
@@ -422,11 +423,34 @@ function journal(){modal('Event log',`<div class="row"><span class="tag">Round $
 function inspect(i){
  const p=g.ps[i];modal(p.name+' · '+who(p),`<div class="row" style="--pc:${pics[i]}">${avatar(p)}<div class="fill">${I('hit')} ${atk(p)} attack &nbsp; ${I('shield')} ${p.shield} shield <br><small>Base stats ${p.power} / ${p.wall} · ${coord(p.at)}</small></div><h2 class="accent">${score(p)} VP</h2></div>${resources(p)}<div>${p.trophies} VP from hunts${g.mode===2?' · '+p.spires*2+' VP from spires':''} · ${p.cards.length} artifacts</div>${p.ward||p.ice||p.mute?'<p>'+[p.ward?'Next hit blocked':'',p.ice?'Cannot deal damage':'',p.mute?'Activations silenced':''].filter(Boolean).join(' • ')+'</p>':''}${p.cards.map(id=>cardLine(id,'info')).join('')}${btn('bestiary()','Creatures in play '+I('arrow'),'link')}`)
 }
-function creature(m){return `<div class="flex field" style="--pc:${pics[m.owner]||colors[m.color]}">${img(pawnArt(m),'portrait')}<div class="fill"><strong>${m.name}</strong> · ${coord(m.at)}${m.owner>=0?'<br><small>'+companionNames[m.owner]+' · Speed 2</small>':''}<br><small>${m.hp} HP · ${suits[m.color]} · ${m.atk} attack · ${m.armor} armor · ${m.vp} VP</small></div></div>`}
+function chasePreview(m){
+ if(g.end)return 'The game is over.';
+ if(g.round===g.opt.limit)return 'No creature phase after the final round.';
+ const {choices,d,byVP,destination}=G.pursuit(g,m),ranged=m.level>=4,who=choices.map(p=>p.name).join(', ');
+ const close=at=>g.ps.filter(p=>G.dist(p.at,at)<=1);
+ const reach=at=>ranged&&close(at).length?' It can still hit a nearby player.':'';
+ if(!choices.length)return 'No path to '+(m.owner<0?'any player':'a rival')+'. Stays here.'+reach(m.at);
+ if(choices.length>1)return 'Distance and VP are tied. The game draws randomly from '+who+'.';
+ const q=choices[0],end=destination(q);
+ const why=byVP?'Higher VP breaks the distance tie. ':'';
+ if(!d)return why+'It shares '+who+'’s tile and hits once without moving.';
+ if(end===q.at)return why+'It moves '+d+(d===1?' step':' steps')+' to '+coord(end)+' and hits '+who+' once.';
+ return why+'It moves to '+coord(end)+' toward '+who+'.'+(reach(end)||' Too far to hit.')
+}
+function creature(m){
+ const pet=m.owner>=0;
+ return `<div class="flex field" style="--pc:${pics[m.owner]||colors[m.color]}">${img(pawnArt(m),'portrait')}<div class="fill"><strong>${m.name}</strong> · ${coord(m.at)}<br><small>${pet?companionNames[m.owner]+' · Ignores '+g.ps[m.owner].name+'<br>':''}${m.hp} HP · Speed ${m.speed} · ${m.atk} attack${m.armor?' · 1 armor':''} · ${m.vp} VP · ${pet?"Rivals earn":"Earn"} 1 ${suits[m.color]} per HP removed</small><div style="color:var(--sea)">${chasePreview(m)}</div></div></div>`
+}
 function inspectTile(i){
  let c=g.grid[i];modal(coord(i)+' · '+(suits[c]||'Neutral gate')+(at(i).length>1?' · '+at(i).length+' riders':''),`<div class="flex">${img('floor'+c,'portrait')}<p>${c===6?'D4 stays fixed and produces nothing. Harvest only its edge neighbors. If all eight surrounding spaces are empty, Move to a nearest tile.':'This tile produces 1 '+suits[c]+' for anyone harvesting here or one edge away.'}</p></div>${at(i).map(p=>p.id<10?heroRow(p):creature(p)).join('')}${btn('dismiss()','Back to board','btn')}`)
 }
-function bestiary(){modal('Gate watch',`<p>${g.ms.length?'Creatures act newest first.':'No creatures in play.'} The next guardian is level ${Math.min(5,g.wave+1)}.</p>${g.ms.map(creature).join('')}<div class="tag">Guardians</div>${beasts.map(m=>`<div class="flex">${img('p'+(m.level+3),'portrait')}<div><strong>${m.level} · ${m.name}</strong> · ${m.hp} HP · ${m.speed} steps · ${m.atk} attack · ${m.vp} VP<p class="sub">${m.text}</p></div></div>`).join('')}${btn("guide(2)",'Creature rules','link')}`)}
+function bestiary(){
+ const introducing=!g.end&&g.open&&g.round<g.opt.limit&&g.ms.filter(m=>m.owner<0).length<3;
+ const next=beasts[Math.min(4,g.wave)];
+ const arrival=introducing?next.name+' will appear at D4 and act first at round end. ':g.end?'The game is over. ':gateTiming()+' ';
+ const plan=g.ms.length&&!g.end&&g.round<g.opt.limit?'Creatures already on the board act once each, newest first. The previews use current positions and scores. Earlier hits can change a target.':'';
+ modal('Gate watch',`<p>${arrival}${plan}</p>${introducing?`<div class="notice flex">${img('p'+(next.level+3),'portrait')}<div class="fill"><strong>If the round ended now</strong><br>${next.name} · Speed ${next.speed} · ${next.atk} attack<br>${chasePreview({...next,at:24,owner:-1})}</div></div>`:''}${g.ms.length?'<div class="tag">On the board now</div>':''}${g.ms.map(creature).join('')}${btn('guide(2)','Guardian and familiar rules','btn')}${btn('journal()','Event log','link')}<div class="tag">Guardian cards</div>${beasts.map(m=>`<div class="flex">${img('p'+(m.level+3),'portrait')}<div><strong>${m.level} · ${m.name}</strong> · ${m.hp} HP · ${m.speed} steps · ${m.atk} attack · ${m.vp} VP<p class="sub">${m.text}</p></div></div>`).join('')}`)
+}
 function trade(){let t=filter('trade');modal('Trade resources',`<p>Once per turn, spend 1 AP and two matching resources for one of a different color.</p>${resources(cur(g))}<div class="two">${t.map(o=>btn('execute('+moves.indexOf(o)+')',fig(o.src,2)+I('next')+fig(o.c,1),'btn')).join('')}</div>`)}
 function winner(){let w=g.winners,top=g.ps[w[0]];modal(w.length===1?top.name+' wins!':'Shared victory',`<div class="mid" style="--pc:${pics[top.id]}">${w.map(i=>avatar(g.ps[i])).join('')}<h2 class="accent">${score(top)} VP</h2></div><p class="mid">${modes[g.mode].name} · Round ${g.round}${g.end==='limit'?' · Round limit':''}</p><div>${[...g.ps].sort((a,b)=>score(b)-score(a)).map(p=>`<div class="row logentry"><strong style="color:${pics[p.id]}">${p.name}</strong><small>${score(p)-p.trophies-2*p.spires} artifacts · ${p.trophies} hunts${g.mode===2?' · '+2*p.spires+' spires':''}</small><b>${score(p)}</b></div>`).join('')}</div><div class="two">${btn('newGame()','New game','btn')}${btn('rematch()','Rematch','btn gold')}</div>${btn('journal()','Review game log','link')}`)}
 function freshSeed(){return crypto.getRandomValues(new Uint32Array(1))[0]}
@@ -549,7 +573,15 @@ const rules=[
  <p><strong>Attack · 1 AP.</strong> Hit on your tile or one edge away. <strong>Artifacts · 2 AP to buy.</strong> Pay the listed resources. Use owned powers for their printed AP cost.</p>
  <h3>End turn to harvest</h3><p>Take one resource from your tile and each tile sharing an edge. The gate produces nothing. Check the preview before ending. Each unspent AP adds one shield, up to two, until your next turn. Even at 0 AP, a free action is still available if marked FREE. Everyone plays once counterclockwise, then creatures act. The lowest score starts the next round, with random ties.</p>`],
  ['Market and combat',`<h3>Choose a family in Artifacts</h3><p>Spend 3, 4, 5, 6 or 8 matching resources to buy a level 1, 2, 3, 4 or 5 artifact. Go straight to any level. Each artifact has one copy for the entire table. The buyer takes it. The market shows who holds it. Only the owner can use it and score its VP. Add two permanent points to base attack or shield in any combination, capped at 3 and 5 respectively. Attack applies now, shield at your next refresh.</p><p>Use active cards once per turn, even on the purchase turn. Passives are automatic. Range counts steps including diagonals across gaps. Use Cancel or Escape to stop targeting without spending AP. Tap a dim action to see why it is blocked. Select a resource to see its market. Undo or Z rewinds one action before you end your turn.</p><h3>When a hit lands</h3><p>Shield refreshes to base plus passive bonuses at the start of your turn. Shield Bubble and Veil Umbrella each block one hit and cannot stack. You cannot repeat a pending penalty or copy an empty harvest. An Attack resource pays for cards. Damage uses the attack stat. Shield absorbs damage first. Excess takes up to two resources, one per point from the largest stock each time. Break ties in the family order Attack, Defense, Magic, Scavenge, Movement, Summoning. If the target was empty before the hit, excess takes their lowest-level artifact. Break ties in the same order. A stolen card moves with its VP to the attacker. Theft grants no stat upgrade. A creature discards stolen resources and returns a stolen artifact to market. The previous owner keeps base upgrades.</p><p>Each rival can be hit only once on your turn, including entry hits. You can still share a tile. Creature targets have no hit limit. Nobody is eliminated.</p>`],
- ['Guardians',`<h3>Wake the gate</h3><p>After the first artifact purchase, a guardian arrives on the gate at each round’s end before creatures act, up to three guardians in play. Start at level 1 and increase per arrival to level 5, then repeat 5. Its color is random among active families.</p><p>Newest creature first, follow the shortest connected edge path to the nearest reachable rival. Prefer higher VP in a tie, then draw lots. Stop on that player and hit once if reached. If no path, stay put. A ranged creature that hasn’t hit can strike one player in reach at random. Armor absorbs 1 on the next hit and clears.</p><h3>Loot and trophies</h3><p>Take a resource of the creature’s color per health removed. Take the trophy VP for the final blow.</p><h3>Summon a familiar</h3>${familiarLink()}<p>With Summoning in play, open <strong>Artifacts → Summoning</strong>. Spend 2 AP and the listed purple resources to buy Call of Dust, Twin Moths or Violet Wyrm. Choose <strong>Summon now</strong> or open <strong>Artifacts → Owned</strong> later. Spend 2 AP to place your familiar on a touching tile, including diagonals.</p><p>Your portrait identifies your companion. The card sets its health and attack. There are only three summoning cards. Each player can have one familiar in play. If the card changes hands, the summoned familiar stays with its original owner. It moves up to two steps toward the nearest reachable rival in the creature phase and hits on arrival. You cannot hit your own familiar. Damaging a familiar gives Summoning resources and defeating it gives no VP. Its loot returns to the bank. After it leaves play, you can use a summoning card again. Wolf Pack requires a familiar in play. Desummon can remove your own familiar.</p>`]
+ ['Creatures',`<h3>Who moves the pieces?</h3><p>The browser runs this step automatically after everyone has taken a turn. At the table the last player moves every creature, following the same rules. Nobody spends AP or picks a target. Skip this phase after round 18.</p>
+ <h3>When does a guardian arrive?</h3><p>The first purchase wakes the gate. From then on, add one guardian at D4 at round end if fewer than three are in play. It acts first, followed by all other creatures from newest to oldest. The first four arrivals are levels 1 through 4. All later guardians are level 5. Each guardian gets a random reward color from the four in play.</p>
+ <h3>Summon a familiar</h3><p>With violet in play, buy Call of Dust, Twin Moths or Violet Wyrm for 2 AP plus the violet cost. Select <strong>Summon now</strong> or use the card from <strong>Artifacts → Owned</strong> later. Pay another 2 AP. Choose a touching tile, even diagonally. The card sets HP and attack. Your familiar waits for round end.</p>
+ <p>Each player may have one familiar. It stays yours if you lose the card. It never counts toward the guardian limit. Wolf Pack gives it an extra turn immediately. Desummon can remove it. After it leaves, use a summoning card to call it again.</p>
+ <h3>Who gets hit?</h3><p>A guardian chases the nearest player. A familiar ignores its owner and chases the nearest rival. Count only paths along connected tiles. Equal distance goes to the most VP, then a random draw. Follow the shortest path up to speed. Familiars take up to 2 steps. Travel by edges. Levels 3 and 5 also take diagonals. Without a path, stay put.</p>
+ <p>Stop on the target’s tile and hit once, even when starting there. If a level 4 or 5 guardian did not hit, it hits a random player on a touching tile if possible, even diagonally. Block cancels one hit. Otherwise the player loses shield first, then discards up to two resources, one per excess damage. A player with no resources before the hit returns their lowest VP artifact to the market if damage gets through. The familiar’s owner gains nothing.</p>
+ <h3>Why fight a creature?</h3><p>The Bronze Golem gains 1 armor when it acts. The next hit against it deals 1 less damage and clears the armor. Earn one resource of the creature’s color for every HP you remove. The final hit earns the guardian’s trophy VP. You cannot hit your own familiar. Rivals can hit it for violet resources and 0 VP.</p>
+ <p><strong>Example.</strong> Lyra’s dragon and a new guardian share D4. Torren and Lyra are each one step away. Lyra leads in VP, so the guardian attacks her. Her dragon ignores her and attacks Torren.</p>${aidsLink()}${familiarLink()}`]
+
 ];
 function guide(t=0){
  let m=modes[g.mode];modal('How to play',`<div class="guide-print">${bookLink(g.mode,'Download game PDF')}<a class="link" href="?print${g.mode?'&amp;game='+games[g.mode]:''}">Print options ${I('arrow')}</a></div><div class="tabs">${rules.map(([v],i)=>btn('guide('+i+')',v,'btn '+(i===t?'selected':''))).join('')}${btn('journal()','Log','btn')}</div><div class="rule">${t===0?'<div class="notice"><strong>'+m.name+'</strong> · '+m.rule+'</div>':''}${rules[t][1]}</div>${t===2?btn('bestiary()','View bestiary','btn'):btn('guide('+(t+1)+')','Next · '+rules[t+1][0]+' ›','btn')}${btn('dismiss()','Return to board','link')}`)

@@ -45,18 +45,18 @@ const cards=[
  ['Moon Shoes',1,'Jump over one gap in a straight line, even diagonally. Hit on entry.'],
  ['Wind Skates',1,'Move to another tile in range 2 across gaps. Hit on entry.'],
  ['Gate Compass',1,'Move to any other tile. Hit one eligible enemy on entry.'],
- ['Call of Dust',2,'Place your familiar on a touching tile. 2 HP, 1 attack. One familiar per owner.'],
- ['Twin Moths',2,'Place your familiar on a touching tile. 3 HP, 2 attack. One familiar per owner.'],
+ ['Call of Dust',2,'Place your familiar on a touching tile, even diagonally. It has 2 HP and 1 attack. One per player.'],
+ ['Twin Moths',2,'Place your familiar on a touching tile, even diagonally. It has 3 HP and 2 attack. One per player.'],
  ['Desummon',1,'Remove a creature in range 2, even your familiar. Gain 2 Summoning. No trophy.'],
- ['Wolf Pack',1,'Your familiar must be in play. Give it 2 HP, then let it act now.'],
- ['Violet Wyrm',2,'Place your familiar on a touching tile. 5 HP, 3 attack. One familiar per owner.']
+ ['Wolf Pack',1,'Add 2 HP to your familiar. It takes an extra turn now, chasing and hitting by the usual rules.'],
+ ['Violet Wyrm',2,'Place your familiar on a touching tile, even diagonally. It has 5 HP and 3 attack. One per player.']
 ].map(([name,ap,text],id)=>({id,name,ap,text,c:Math.floor(id/5),vp:id%5+1}));
 const beasts=[
- ['The Nephalim',3,2,2,1,'Follow tile edges to the nearest player. Hit once on arrival.'],
- ['Bronze Golem',4,2,3,1,'Set armor to 1 before it acts. The next hit loses 1 damage, then clear armor.'],
- ['Void Horror',5,3,3,2,'May move diagonally between tiles. Hit once on arrival.'],
- ['Ash Daemon',6,3,4,2,'If it has yet to hit, strike within 1 step, even diagonally across a gap.'],
- ['The Fallen',7,4,4,3,'Moves diagonally too. If it has yet to hit after moving, strike within range 1.']
+ ['The Nephalim',3,2,2,1,'It follows tile edges to the nearest reachable player and hits once on that player’s tile.'],
+ ['Bronze Golem',4,2,3,1,'Set its armor to 1 each time it acts. The next hit it takes deals 1 less damage and clears the armor.'],
+ ['Void Horror',5,3,3,2,'It can chase players diagonally as well as across edges. It hits once on its target’s tile.'],
+ ['Ash Daemon',6,3,4,2,'It moves by edges. If no player shares its tile, it hits a random player on a touching tile.'],
+ ['The Fallen',7,4,4,3,'It can move diagonally. If no player shares its tile, it hits a random player on a touching tile.']
 ].map(([name,hp,speed,atk,vp,text],i)=>({name,hp,speed,atk,vp,text,level:i+1}));
 const high=[4,5,6,7,10],low=[3,4,5,6,8],std={price:low,cap:3,order:'last',mixColors:true,finish:'instant',pvp:1,limit:18};
 const pos=[9,10,11,15,17,19,22,23,24,25,26,29,31,33,37,38,39],layout=[0,1,2,1,0,3,3,2,-1,3,2,2,1,0,3,0,1];
@@ -117,20 +117,37 @@ function hit(g,p,q,mult=1,bonus=0){
 }
 function spawn(g,l,at=24,owner=-1,hp=0,attack=0){
  let m=owner<0?{...beasts[l-1],color:pick(g,g.set)}:{name:g.ps[owner].name+'’s familiar',hp,speed:2,atk:attack,vp:0,color:5,level:0};
- Object.assign(m,{at,owner,id:++g.lastId,armor:0});g.ms.unshift(m);log(g,m.name+' appeared at '+coord(at)+'.');return m
+ Object.assign(m,{at,owner,id:++g.lastId,armor:0});g.ms.unshift(m);log(g,m.name+' appeared at '+coord(at)+'. '+m.hp+' HP, '+m.atk+' attack. '+(owner<0?'Players':'Rivals')+' earn 1 '+suits[m.color]+' per HP removed.');return m
 }
-function stalk(g,m){
+// Describe legal targets without consuming a random draw. Gate watch uses
+// this same search to explain each creature's current route.
+function pursuit(g,m){
  const links=m.level===3||m.level===5?touch:near,queue=[m.at],length={ [m.at]:0 },prev={};
  for(let i=0;i<queue.length;i++){let a=queue[i];for(let b of links[a])if(g.grid[b]>=0&&length[b]===undefined){length[b]=length[a]+1;prev[b]=a;queue.push(b)}}
  let pool=g.ps.filter(p=>p.id!==m.owner&&length[p.at]!==undefined);
- if(pool.length){
-  let d=Math.min(...pool.map(p=>length[p.at]));pool=pool.filter(p=>length[p.at]===d);
-  let v=Math.max(...pool.map(score));let q=pick(g,pool.filter(p=>score(p)===v));let a=q.at;while(length[a]>m.speed)a=prev[a];m.at=a;
+ const d=Math.min(...pool.map(p=>length[p.at]));
+ pool=pool.filter(p=>length[p.at]===d);
+ const v=Math.max(...pool.map(score)),choices=pool.filter(p=>score(p)===v);
+ return {d,choices,byVP:choices.length<pool.length,destination(q){
+  let a=q.at;while(length[a]>m.speed)a=prev[a];return a
+ }}
+}
+function stalk(g,m){
+ const chase=pursuit(g,m),start=m.at;
+ if(chase.choices.length){
+  const q=pick(g,chase.choices);
+  m.at=chase.destination(q);
+  if(g.log){
+   const motion=start===m.at?' shares '+coord(start)+' with '+q.name:' moved from '+coord(start)+' to '+coord(m.at)+' toward '+q.name;
+   const why=chase.choices.length>1?' A random draw broke the tie.':chase.byVP?' Higher VP broke the distance tie.':'';
+   log(g,m.name+motion+'.'+why)
+  }
   if(m.at===q.at){damage(g,null,q,m.atk,m.name);return}
- }
+ }else if(g.log)log(g,m.name+' stayed at '+coord(m.at)+'. No path to '+(m.owner<0?'a player.':'a rival.'));
  if(m.level>=4){let nearby=g.ps.filter(p=>dist(p.at,m.at)<=1);if(nearby.length)damage(g,null,pick(g,nearby),m.atk,m.name)}
 }
 function phase(g){
+ if(g.open&&g.log)log(g,'All players have finished. Creatures act automatically, newest first.');
  if(g.open&&g.ms.filter(m=>m.owner<0).length<3)spawn(g,Math.min(5,++g.wave));
  for(let m of g.ms){m.armor=Number(m.level===2);stalk(g,m)}
 }
@@ -300,7 +317,7 @@ function batch(cfg,count,start=0){
  }
  return res
 }
-return {suits,colors,modes,pawnFamilies,floorChoice,cards,beasts,high,low,std,pos,layout,spaces,near,touch,coord,taxi,dist,zero,total,score,has,atk,def,cur,price,owner,uniqueCards,canBuy,cutOff,walks,create,harvest,report,spawn,options,apply,styles,bot,play,batch}
+return {suits,colors,modes,pawnFamilies,floorChoice,cards,beasts,high,low,std,pos,layout,spaces,near,touch,coord,taxi,dist,zero,total,score,has,atk,def,cur,price,owner,uniqueCards,canBuy,cutOff,walks,create,harvest,report,spawn,pursuit,options,apply,styles,bot,play,batch}
 })();
 if(typeof module!=='undefined')module.exports=Game;
 
