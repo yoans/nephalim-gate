@@ -3,7 +3,7 @@ const Game=(()=>{
 const suits=['Attack','Defense','Magic','Scavenge','Movement','Summoning'];
 const colors=['#ff7971','#78b7ff','#62dda5','#ffc262','#60e6e6','#db9bff'];
 const modes=[
- {name:'Nephalim Gate',map:'The Sunken Archive',team:'Explorers',goal:16,set:[0,2,1,5],bg:'ruin',rule:'Race to 16 VP. Start with one rune matching your pawn. Uncover artifacts and hunt guardians.',story:'Beneath the library, the floor slides into new patterns. Gather the runes carved into its tiles. The first explorer to uncover an artifact breaks the Gate’s seal.'},
+ {name:'Nephalim Gate',map:'The Sunken Archive',team:'Explorers',goal:16,set:[0,2,1,5],bg:'ruin',rule:'Start with one rune of your explorer’s color. Score the VP on your artifacts and defeated guardians.',story:'Beneath the library, the floor slides into new patterns. Gather the runes carved into its tiles. The first explorer to uncover an artifact breaks the Gate’s seal.'},
  {name:'Starfall Armada',map:'The Astral Sea',team:'Captains',goal:10,set:[0,3,4,5],bg:'sky',rule:'Race to 10 VP. Your first Slide each turn is free. On a colored tile, it also earns one matching rune.',story:'The stars are islands and the currents between them run with gold. Sail the broken fleet through the maelstrom before a rival takes the charts.'},
  {name:'Spire Syndicate',map:'The Cloud Exchange',team:'Mages',goal:12,set:[1,3,2,4],bg:'city',rule:'Race to 12 VP. On a colored tile, spend 2 AP and one of each color to build a spire for 2 VP. Limit two per mage.',story:'Above the fog, rival firms of wizards fight for the skyline. Convert a full set of runes into a new tower before the clouds close in.'}
 ];
@@ -27,12 +27,12 @@ const cards=[
  ['Power Stone',3,'Hit any target on the board for twice your attack.'],
  ['Turtle Shell',0,'At turn start, set shield to base +1.'],
  ['Wall in a Can',1,'Gain 2 shield until your next turn.'],
- ['Shield Bubble',2,'Take 1 Block. It cancels the next hit against you, then clears. Remove it at turn start. Limit 1.'],
+ ['Shield Bubble',2,'Gain 1 Block. Before your next turn, you may cancel one hit as it lands. Limit 1 Block.'],
  ['Watchtower',2,'On a colored tile, gain 2 matching runes and 2 shield.'],
  ['Candy Prison',2,'Choose a rival within 2 spaces. They cannot hit anyone, even on entry, through their next turn.'],
  ['Sonic Key',1,'Choose a rival within 1 space. On their next turn they cannot use active cards. Passives still work.'],
  ['Art Degree',1,'Replace your colored tile with a spare of another active color. Keep all riders. You cannot replace the Gate.'],
- ['Veil Umbrella',1,'Take 1 Block. It cancels the next hit against you, then clears. Remove it at turn start. Limit 1.'],
+ ['Veil Umbrella',1,'Gain 1 Block. Before your next turn, you may cancel one hit as it lands. Limit 1 Block.'],
  ['Duplication Ring',2,'Gain 3 runes of any active color you already hold.'],
  ['Genesis',2,'Spend 1 of 4 shared counters. Copy your colored tile into a touching gap, even diagonally.'],
  ['Sprout',0,'Harvest 1 extra rune matching your colored tile. No bonus on the Gate.'],
@@ -42,9 +42,9 @@ const cards=[
  ['Root of All Evil',3,'Take up to 2 runes of one color from each rival, bypassing shields.'],
  ['Strider',0,'Your first Move each turn costs 0 AP. If you already took a Move action, start next turn.'],
  ['Long Arms',1,'Slide any tile, including the Gate, one edge into a gap. All riders move with it. No entry hit.'],
- ['Moon Shoes',1,'Jump over one gap in a straight line, even diagonally. Hit on entry.'],
- ['Wind Skates',1,'Move to another tile in range 2 across gaps. Hit on entry.'],
- ['Gate Compass',1,'Move to any other tile. Hit one eligible enemy on entry.'],
+ ['Moon Shoes',1,'Jump over one gap in a straight line, even diagonally. You may attack once for free on arrival.'],
+ ['Wind Skates',1,'Move to another tile in range 2 across gaps. You may attack once for free on arrival.'],
+ ['Gate Compass',1,'Move to any other tile. You may attack an enemy there for free.'],
  ['Call of Dust',2,'Place your familiar on a touching tile, even diagonally. It has 2 HP and 1 attack. One per player.'],
  ['Twin Moths',2,'Place your familiar on a touching tile, even diagonally. It has 3 HP and 2 attack. One per player.'],
  ['Desummon',1,'Remove a creature in range 2, even your familiar. Gain 2 violet runes. No pawn or VP.'],
@@ -75,10 +75,22 @@ function canBuy(g,p,a){return g.set.includes(a.c)&&p.r[a.c]>=price(g,a.id)&&!own
 
 function log(g,t,k=-1){if(g.log){g.log.unshift({t,k,round:g.round});if(g.log.length>150)g.log.pop()}}
 // A save without a goal predates the 16 VP tabletop revision.
-function goal(g){return g.goal??(g.mode===0?12:modes[g.mode].goal)}
-function create({mode=0,n=4,set=modes[mode].set,seed=1,opt={},record=true,names=[],shuffle=false,roster,extra}={}){
+const lengths={vp:{label:'VP target',unit:'VP',value:16,picks:[14,16,18]},rounds:{label:'Rounds',unit:'rounds',value:18,picks:[6,12,18]},time:{label:'Game timer',unit:'min',value:30,picks:[15,30,60]}};
+function goal(g){return g.length==='rounds'||g.length==='time'?null:g.goal??(g.mode===0?12:modes[g.mode].goal)}
+function gameExpired(g){return g.deadline!=null&&Date.now()>=g.deadline}
+function lastRound(g){return g.opt.limit!=null&&g.round>=g.opt.limit}
+function turnExpired(g){return g.turnDeadline!=null&&Date.now()>=g.turnDeadline&&!g.pending&&!g.end}
+function startTimer(g){if(g.seconds)g.turnDeadline=Date.now()+g.seconds*1000}
+function reaches(g,vp){const target=goal(g);return target!==null&&vp>=target}
+function place(g,i){return g.grid[i]===6?'the Gate':coord(i)}
+function locationOf(g,i){return g.grid[i]===6?'on the Gate':'at '+coord(i)}
+function create({mode=0,length,value,seconds=0,seats,n=4,set=modes[mode].set,seed=1,opt={},record=true,names=[],shuffle=false,roster,extra}={}){
  if(roster)set=floorChoice({mode,n,roster,extra,set}).set;
- const g={mode,n,goal:modes[mode].goal,set:[...set],seed:seed>>>0,original:seed>>>0,opt:{...std,...opt},round:1,turn:0,first:0,step:0,ps:[],ms:[],wave:0,lastId:9,grid:Array(49).fill(-1),log:record?[]:null,open:false,end:false,winners:[],extra:0,metrics:{buys:0,kills:0,raids:0,stolen:0,uses:0,slides:0,hits:0}};
+ const format=mode===0?(Object.hasOwn(lengths,length)?length:'vp'):null;
+ const amount=format?(Number.isSafeInteger(value)&&value>0?value:lengths[format].value):null;
+ const g={mode,n,length:format,manual:seats?.map(s=>s===0),value:amount,seconds,goal:format?(format==='vp'?amount:null):modes[mode].goal,set:[...set],seed:seed>>>0,original:seed>>>0,opt:{...std,...opt},round:1,turn:0,first:0,step:0,ps:[],ms:[],wave:0,lastId:9,grid:Array(49).fill(-1),log:record?[]:null,open:false,end:false,winners:[],extra:0,metrics:{buys:0,kills:0,raids:0,stolen:0,uses:0,slides:0,hits:0}};
+ if(format)g.opt.limit=format==='rounds'?amount:opt.limit??null;
+ if(format==='time')g.deadline=Date.now()+amount*60000;
  let legend=[...set];if(g.opt.mixColors)for(let i=3;i>0;i--){let j=Math.floor(rand(g)*(i+1));[legend[i],legend[j]]=[legend[j],legend[i]]}const seq=layout.map(c=>c<0?6:legend[c]);
  if(shuffle){const ids=pos.map((a,i)=>i).filter(i=>taxi(pos[i],24)>1);for(let i=ids.length-1;i>0;i--){const a=ids[i],b=ids[Math.floor(rand(g)*(i+1))];[seq[a],seq[b]]=[seq[b],seq[a]]}}
  pos.forEach((a,i)=>g.grid[a]=seq[i]);
@@ -88,20 +100,24 @@ function create({mode=0,n=4,set=modes[mode].set,seed=1,opt={},record=true,names=
    const c=roster?pawnFamilies[roster[p.id]]:g.set[p.id];
    p.r[c]=1;
   }
-  log(g,'Each explorer starts with one rune of their pawn’s color.')
+  log(g,'Each explorer starts with one rune of their own color.')
  }
  log(g,'The Gate starts at D4. The first explorer to uncover an artifact breaks its seal.');begin(g);return g;
 }
-function begin(g){const p=cur(g);g.ap=5;g.used=[];g.focus=false;g.trade=false;g.walk=false;g.slide=false;g.raided=[];g.visited=[p.at];p.hits=0;p.shield=def(p);p.guard=0;p.ward=false;p.blockSource=null;log(g,p.name+' begins a turn.',p.id)}
+function begin(g){startTimer(g);const p=cur(g);g.ap=5;g.used=[];g.focus=false;g.trade=false;g.walk=false;g.slide=false;g.raided=[];g.visited=[p.at];p.hits=0;p.shield=def(p);p.guard=0;p.ward=false;p.blockSource=null;log(g,p.name+' begins a turn.',p.id)}
 function harvest(g,p,at=p.at){let r=zero();for(let a of [at,...near[at]]){let c=g.grid[a];if(c>=0&&c<6)r[c]++}if(g.grid[at]<6&&has(p,15))r[g.grid[at]]++;return r}
 const add=(p,r)=>r.forEach((v,c)=>p.r[c]+=v);
 function richest(p){let i=0;for(let j=1;j<6;j++)if(p.r[j]>p.r[i])i=j;return i}
 function report(g,p,r){return g.set.filter(c=>r[c]).map(c=>r[c]+' '+suits[c]).join(', ')||'nothing'}
-function finish(g,reason){let best=Math.max(...g.ps.map(score));g.winners=g.ps.filter(p=>score(p)===best).map(p=>p.id);g.end=reason;log(g,g.winners.map(i=>g.ps[i].name).join(' & ')+' '+(g.winners.length>1?'tie':'wins')+' with '+best+' VP.')}
-function check(g){if(g.opt.finish==='instant'&&score(cur(g))>=goal(g))finish(g,'goal')}
-function damage(g,from,p,d,actor=from?.name){
+function finish(g,reason){delete g.turnDeadline;let best=Math.max(...g.ps.map(score));g.winners=g.ps.filter(p=>score(p)===best).map(p=>p.id);g.end=reason;log(g,g.winners.map(i=>g.ps[i].name).join(' & ')+' '+(g.winners.length>1?'tie':'wins')+' with '+best+' VP.')}
+function check(g){if(g.opt.finish==='instant'&&reaches(g,score(cur(g))))finish(g,'goal')}
+function damage(g,from,p,d,actor=from?.name,spend){
+ if(p.ward&&spend===undefined&&g.manual?.[p.id]){
+  if(g.turnDeadline!=null){g.pausedTurn=Math.max(0,g.turnDeadline-Date.now());delete g.turnDeadline}
+  g.pending={kind:'block',player:p.id,from:from?.id??null,d,actor};return
+ }
  const event=actor?actor+' hit '+p.name:p.name+' was hit';
- if(p.ward){p.ward=false;p.blockSource=null;log(g,p.name+' spent Block to cancel the entire hit.',p.id);return}
+ if(p.ward&&spend!==false){p.ward=false;p.blockSource=null;p.blockSource=null;log(g,p.name+' spent Block to cancel the entire hit.',p.id);return}
  let before=p.shield,left=Math.max(0,d-p.shield);p.shield=Math.max(0,p.shield-d);
  let loot='';
  if(left&&total(p.r)){
@@ -128,7 +144,7 @@ function hit(g,p,q,mult=1,bonus=0){
 function gateAt(g){return g.grid.indexOf(6)}
 function spawn(g,l,at=gateAt(g),owner=-1,hp=0,attack=0){
  let m=owner<0?{...beasts[l-1],color:pick(g,g.set)}:{name:g.ps[owner].name+'’s familiar',hp,speed:2,atk:attack,vp:0,color:5,level:0};
- Object.assign(m,{at,owner,id:++g.lastId,armor:0});g.ms.unshift(m);log(g,m.name+' appeared at '+coord(at)+'. '+m.hp+' HP, '+m.atk+' attack. '+(owner<0?'Players':'Rivals')+' earn 1 '+suits[m.color]+' per HP removed.');return m
+ Object.assign(m,{at,owner,id:++g.lastId,armor:0});g.ms.unshift(m);log(g,m.name+' appeared '+locationOf(g,at)+'. '+m.hp+' HP, '+m.atk+' attack. '+(owner<0?'Players':'Rivals')+' earn 1 '+suits[m.color]+' per HP removed.');return m
 }
 // Describe legal targets without consuming a random draw. Gate watch uses
 // this same search to explain each creature's current route.
@@ -149,41 +165,87 @@ function stalk(g,m){
   const q=pick(g,chase.choices);
   m.at=chase.destination(q);
   if(g.log){
-   const motion=start===m.at?' shares '+coord(start)+' with '+q.name:' moved from '+coord(start)+' to '+coord(m.at)+' toward '+q.name;
+   const motion=start===m.at?' shares '+place(g,start)+' with '+q.name:' moved from '+place(g,start)+' to '+place(g,m.at)+' toward '+q.name;
    const why=chase.choices.length>1?' A random draw broke the tie.':chase.byVP?' Higher VP broke the distance tie.':'';
    log(g,m.name+motion+'.'+why)
   }
   if(m.at===q.at){damage(g,null,q,m.atk,m.name);return}
- }else if(g.log)log(g,m.name+' stayed at '+coord(m.at)+'. No path to '+(m.owner<0?'a player.':'a rival.'));
+ }else if(g.log)log(g,m.name+' stayed '+locationOf(g,m.at)+'. No path to '+(m.owner<0?'a player.':'a rival.'));
  if(m.level>=4){let nearby=g.ps.filter(p=>dist(p.at,m.at)<=1);if(nearby.length)damage(g,null,pick(g,nearby),m.atk,m.name)}
 }
 function phase(g){
- if(g.open&&g.log)log(g,'All players have finished. Creatures act automatically, newest first.');
+ if(g.open&&g.log)log(g,'Gate watch. '+cur(g).name+' chooses the order. Each creature acts once.');
  if(g.open&&g.ms.filter(m=>m.owner<0).length<3)spawn(g,Math.min(5,++g.wave));
- for(let m of g.ms){m.armor=Number(m.level===2);stalk(g,m)}
+ g.remaining=g.ms.map(m=>m.id);
+ runWatch(g)
+}
+// Save each unresolved choice so that reloading never repeats a hit or a harvest.
+function closeWatch(g){
+ if(!g.end&&g.remaining&&gameExpired(g)&&g.pending?.kind!=='block'){
+  delete g.remaining;delete g.pending;finish(g,'time');return true
+ }
+ return false
+}
+function runWatch(g,next){
+ if(closeWatch(g))return;
+ while(g.remaining.length){
+  if(next==null&&g.remaining.length>1&&g.manual?.[g.turn]){
+   g.pending={kind:'order',player:g.turn};return
+  }
+  const id=next??g.remaining[0];next=null;
+  g.remaining.splice(g.remaining.indexOf(id),1);
+  const m=g.ms.find(v=>v.id===id);
+  m.armor=Number(m.level===2);stalk(g,m);
+  if(g.pending)return
+ }
+ delete g.remaining;nextRound(g)
+}
+function resolve(g,choice){
+ const pending=g.pending;
+ if(closeWatch(g))return true;
+ if(!pending)return false;
+ if(pending.kind==='block'){
+  if(typeof choice!=='boolean')return false;
+  const {from,player,d,actor}=pending;delete g.pending;
+  damage(g,from==null?null:g.ps[from],g.ps[player],d,actor,choice);
+  if(g.remaining)runWatch(g);else{
+   if(g.pausedTurn!=null){g.turnDeadline=Date.now()+g.pausedTurn;delete g.pausedTurn}
+   check(g)
+  }
+ }else{
+  if(!g.remaining.includes(choice))return false;
+  delete g.pending;runWatch(g,choice)
+ }
+ return true
 }
 function endTurn(g){
+ delete g.turnDeadline;
  let p=cur(g),r=harvest(g,p);add(p,r);p.guard=Math.min(g.opt.guard??2,g.ap);p.shield+=p.guard;p.ice=p.mute=false;
- if(g.log)log(g,p.name+' collected '+report(g,p,r)+(p.guard?' • +'+p.guard+' guard':'')+'.',p.id);
+ if(g.log)log(g,p.name+' collected '+report(g,p,r)+(p.guard?' • +'+p.guard+' shield':'')+'.',p.id);
+ if(gameExpired(g))return finish(g,'time');
  if(++g.step===g.n){
-  if(g.ps.some(p=>score(p)>=goal(g)))return finish(g,'goal');
-  if(g.round>=g.opt.limit)return finish(g,'limit');
-  phase(g);g.round++;g.step=0;
+  if(g.ps.some(p=>reaches(g,score(p))))return finish(g,'goal');
+  if(lastRound(g))return finish(g,'limit');
+  return phase(g)
+ }
+ g.turn=(g.first+g.step)%g.n;begin(g)
+}
+function nextRound(g){
+  g.round++;g.step=0;
   if(g.opt.order==='random')g.first=Math.floor(rand(g)*g.n);
   if(g.opt.order==='last'){let lo=Math.min(...g.ps.map(score));g.first=pick(g,g.ps.filter(p=>score(p)===lo)).id}
   if(g.opt.order==='rotate')g.first=(g.first+1)%g.n;
   if(g.opt.order==='back')g.first=(g.first+g.n-1)%g.n;
- }
- g.turn=(g.first+g.step)%g.n;begin(g)
+ g.turn=g.first;begin(g)
 }
 function moveTile(g,src,to){g.grid[to]=g.grid[src];g.grid[src]=-1;for(let q of g.ps.concat(g.ms))if(q.at===src)q.at=to;g.metrics.slides++}
 // All tiles slide, so a stranded player can reconnect without a special Move.
 function walks(g,a){return touch[a].filter(b=>g.grid[b]>=0)}
 function options(g){
- if(g.end)return [];
+ if(g.end||g.pending)return [];
  const p=cur(g),a=p.at,c=g.grid[a],list=[],enemies=targets(g,p),own=g.ms.find(m=>m.owner===p.id);
  const push=(k,cost,x={})=>{if(cost<=g.ap)list.push({k,cost,...x})};
- function enter(to,cost,id){const there=enemies.filter(t=>t.at===to);for(let q of there.length?there:[null])push(id==null?'walk':'use',cost,{to,id,target:q?.id})}
+ function enter(to,cost,id){const there=enemies.filter(t=>t.at===to);for(let q of [...there,null])push(id==null?'walk':'use',cost,{to,id,target:q?.id})}
  for(let b of walks(g,a))enter(b,has(p,20)&&!g.walk?0:1);
  for(let b of near[a])if(g.grid[b]<0)push('slide',g.mode===1&&!g.slide?0:1,{to:b});
  for(let q of enemies)if(taxi(q.at,a)<=1)push('hit',1,{to:q.at,target:q.id});
@@ -216,11 +278,13 @@ function advances(g,p,id){
  return result
 }
 function apply(g,o){
+ if(g.end||g.pending)return false;
+ if(turnExpired(g)){log(g,cur(g).name+' ran out of time. Harvest and shield resolve automatically.');return endTurn(g)}
  let p=cur(g),a=p.at,{k,cost,id,target,to,c,src}=o,q=target==null?null:target<10?g.ps[target]:g.ms.find(m=>m.id===target);
  if(k==='end')return endTurn(g);
  if(k==='buy'&&(g.end||g.ap<2||!canBuy(g,p,cards[id])))return false;
  g.ap-=cost;
- if(k==='walk'||k==='use'&&id>=22&&id<=24){p.at=to;g.visited.push(to);if(k==='walk')g.walk=true;log(g,p.name+' moved to '+coord(to)+'.',p.id);if(q)hit(g,p,q)}
+ if(k==='walk'||k==='use'&&id>=22&&id<=24){p.at=to;g.visited.push(to);if(k==='walk')g.walk=true;log(g,p.name+' moved to '+place(g,to)+'.',p.id);if(q)hit(g,p,q)}
  if(k==='slide'){moveTile(g,a,to);g.visited.push(to);if(g.mode===1&&!g.slide&&g.grid[to]<6)p.r[g.grid[to]]++;g.slide=true;log(g,p.name+(g.grid[to]===6?' slid the Gate to ':' slid to ')+coord(to)+'.',p.id)}
  if(k==='hit')hit(g,p,q);
  if(k==='focus'){p.r[c]++;g.focus=true;log(g,p.name+' gathered 1 '+suits[c]+' rune.',p.id)}
@@ -230,15 +294,15 @@ function apply(g,o){
   p.r[cards[id].c]-=price(g,id);p.cards.push(id);g.metrics.buys++;const first=!g.open;g.open=true;
   const splits=advances(g,p,id),preferred=Number.isInteger(o.boost)?o.boost:1;
   const gain=splits.find(s=>s.attack<=preferred)||splits[splits.length-1];
-  p.power+=gain.attack;p.wall+=gain.shield;
-  const gains=[gain.attack?'+'+gain.attack+' attack':'',gain.shield?'+'+gain.shield+' base shield':''].filter(Boolean);
+  p.power+=gain.attack;p.wall+=gain.shield;p.shield+=gain.shield;
+  const gains=[gain.attack?'+'+gain.attack+' attack':'',gain.shield?'+'+gain.shield+' base and current shield':''].filter(Boolean);
   log(g,p.name+' uncovered '+cards[id].name+' • +'+cards[id].vp+' VP • '+(gains.join(', ')||'Both stats at maximum')+(first?'. The Gate’s seal is broken.':'.'),p.id)
  }
  if(k==='use'){
   g.used.push(id);g.metrics.uses++;log(g,p.name+' used '+cards[id].name+'.',p.id);
   if(id<5)hit(g,p,q,id>=3?2:1,id<3?1:0);
   if(id===6||id===8)p.shield+=2;if(id===8)p.r[g.grid[a]]+=2;
-  if(id===7||id===12){p.ward=true;p.blockSource=id;log(g,cards[id].name+' gave '+p.name+' a Block. It cancels the next hit before their next turn.',p.id)}if(id===9)q.ice=true;if(id===10)q.mute=true;
+  if(id===7||id===12){p.ward=true;p.blockSource=id;log(g,cards[id].name+' gave '+p.name+' a Block. They may cancel one hit before their next turn.',p.id)}if(id===9)q.ice=true;if(id===10)q.mute=true;
   if(id===11)g.grid[a]=c;if(id===13)p.r[c]+=3;if(id===14){g.grid[to]=g.grid[a];g.extra++;log(g,'Genesis · '+suits[g.grid[a]]+' at '+coord(to)+' · '+(4-g.extra)+' copies left.',p.id)}
   if(id===16)p.r[c]++;if(id===17)add(p,harvest(g,q));if(id===18)p.r[c]+=Math.min(3,p.r[c]);
   if(id===19)for(let z of g.ps)if(z!==p){let n=Math.min(2,z.r[c]);p.r[c]+=n;z.r[c]-=n}
@@ -247,12 +311,12 @@ function apply(g,o){
   if(id===27){remove(g,q);p.r[5]+=2;log(g,p.name+' removed '+q.name+' · +2 Summoning, no VP.',p.id)}
   if(id===28){let m=g.ms.find(t=>t.owner===p.id);m.hp+=2;stalk(g,m)}
  }
- check(g)
+ if(!g.pending)check(g)
 }
 
 const styles=['Balanced','Hunter','Collector','Raider'];
 function bot(g,style=0,list=options(g)){
- const p=cur(g),a=p.at,need=goal(g)-score(p),strength=atk(p),r=p.r,base=harvest(g,p);
+ const p=cur(g),a=p.at,need=(goal(g)??Infinity)-score(p),strength=atk(p),r=p.r,base=harvest(g,p);
  const hunt=style===1?1.45:style===2?.68:1,loot=style===3?1.8:style===2?.6:1,farm=style===2?1.35:1;
  let best=-Infinity,ans;
  const supply=(c,n=1)=>r[c]<3&&r[c]+n>=3?2.8:r[c]<6?1.8:.9;
@@ -310,8 +374,9 @@ function bot(g,style=0,list=options(g)){
 }
 function costFix(n){return Math.max(1,n*.66)}
 function play(cfg={},watch){
- let g=create({...cfg,record:false}),i=0;
- while(!g.end&&++i<1500){let o=bot(g,cfg.styles?.[g.turn]||0);if(watch)watch(g,o);apply(g,o)}
+ if(cfg.length==='time')throw Error('Timed games need a live clock. Use the live game.');
+ let g=create({...cfg,record:false,seats:undefined,seconds:0}),i=0;
+ while(!g.end&&++i<Math.max(1500,(g.opt.limit||(g.goal||16)*8)*g.n*10)){let o=bot(g,cfg.styles?.[g.turn]||0);if(watch)watch(g,o);apply(g,o)}
  if(!g.end)throw Error('Unfinished game '+cfg.seed);return g
 }
 function batch(cfg,count,start=0){
@@ -335,7 +400,7 @@ function batch(cfg,count,start=0){
  }
  return res
 }
-return {suits,colors,modes,pawnFamilies,floorChoice,goal,cards,beasts,high,low,std,pos,layout,spaces,near,touch,coord,taxi,dist,zero,total,score,guardianVP,has,atk,def,cur,price,owner,uniqueCards,canBuy,advances,gateAt,walks,create,harvest,report,spawn,pursuit,options,apply,styles,bot,play,batch}
+return {suits,colors,modes,pawnFamilies,floorChoice,lengths,goal,gameExpired,lastRound,turnExpired,startTimer,closeWatch,reaches,place,locationOf,resolve,cards,beasts,high,low,std,pos,layout,spaces,near,touch,coord,taxi,dist,zero,total,score,guardianVP,has,atk,def,cur,price,owner,uniqueCards,canBuy,advances,gateAt,walks,create,harvest,report,spawn,pursuit,options,apply,styles,bot,play,batch}
 })();
 if(typeof module!=='undefined')module.exports=Game;
 
