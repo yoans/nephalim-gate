@@ -302,12 +302,13 @@ a:focus-visible{outline:2px solid var(--gold);outline-offset:4px}nav{white-space
 .guardian-kept b{position:absolute;top:3px;right:3px;color:var(--gold);background:#10262d;border:1px solid #b29660;border-radius:4px;padding:2px 5px;font-size:.87em}
 @media(min-width:800px) and (max-width:1130px){.artifact-actions{gap:5px}.artifact-actions .btn{font-size:.89em;gap:3px}}
 @media(max-width:799px){.artifact-actions{gap:4px;grid-template-columns:1.12fr 1fr}.artifact-actions .btn{font-size:.92em;padding:3px 0;gap:1px;flex-direction:column;line-height:1.2}.artifact-actions .can-act small{padding:1px 4px}.artifact-actions+.end{padding:6px 0}}
+.gate-name{pointer-events:none;position:absolute;z-index:6;bottom:4%;left:50%;transform:translateX(-50%);background:#061922ed;color:#ffe1a0;letter-spacing:.075em;text-transform:uppercase;font:700 clamp(7px,calc(var(--size)*.016),12px)/1.3 'Segoe UI',sans-serif;border:1px solid #ffd9939c;border-radius:3px;padding:0 .42em}
 </style></head><body><div id="scene"></div>
 <header class="row"><div class="flex" id="brand"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="32" cy="32" r="22"/><circle cx="32" cy="32" r="15"/><path d="M32 1 40 25 63 32 40 39 32 63 24 39 1 32 24 25Z" fill="#0b2430"/><path d="m32 10 4 19 17 3-17 3-4 19-4-19-17-3 17-3Z" fill="currentColor"/><path d="m11 11 9 4-5 5Zm42 0-4 9-5-5ZM11 53l4-9 5 5Zm42 0-9-4 5-5Z" fill="currentColor"/><circle cx="32" cy="32" r="4" fill="#142730"/></svg><h1 id="title">Nephalim Gate</h1></div><nav class="flex" id="nav"></nav></header>
 <main><aside id="left" class="stack"><section class="panel" id="roster"></section><section class="panel" id="gate"></section></aside>
 <section id="arena"><div id="round" class="mid"></div><div id="frame"><i class="corner"></i><i class="corner"></i><i class="corner"></i><i class="corner"></i><div id="coords" aria-hidden="true"></div><div id="grid" role="group" aria-label="Sliding board, columns A through G and rows 1 through 7"></div></div><div id="hint" class="mid"><span class="hint-icon" aria-hidden="true">i</span><span id="hint-text" role="status"></span><button id="hint-cancel" onclick="pickAction('walk')" hidden>Cancel</button></div></section>
 <section class="panel" id="right"></section></main>
 <dialog id="dialog"><div id="dhead" class="row"><h2 id="dtitle"></h2><button aria-label="Close" id="close" onclick="dismiss()"></button></div><div id="dcontent"></div></dialog>
-<script src="core.js?v=pawns16b"></script>
-<script src="game.js?v=pawns16b"></script>
+<script src="core.js?v=movinggate1"></script>
+<script src="game.js?v=movinggate1"></script>
 </body></html>

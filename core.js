@@ -3,8 +3,8 @@ const Game=(()=>{
 const suits=['Attack','Defense','Magic','Scavenge','Movement','Summoning'];
 const colors=['#ff7971','#78b7ff','#62dda5','#ffc262','#60e6e6','#db9bff'];
 const modes=[
- {name:'Nephalim Gate',map:'The Sunken Archive',team:'Explorers',goal:16,set:[0,2,1,5],bg:'ruin',rule:'Race to 16 VP. Start with one rune matching your pawn. Uncover artifacts and hunt guardians.',story:'Beneath the library, the floor slides into new patterns. Gather the runes carved into its tiles. Break an artifact’s seal and some of its power stays with you forever.'},
- {name:'Starfall Armada',map:'The Astral Sea',team:'Captains',goal:10,set:[0,3,4,5],bg:'sky',rule:'Race to 10 VP. Your first slide each turn is free and pays one rune of the tile you ride.',story:'The stars are islands and the currents between them run with gold. Sail the broken fleet through the maelstrom before a rival takes the charts.'},
+ {name:'Nephalim Gate',map:'The Sunken Archive',team:'Explorers',goal:16,set:[0,2,1,5],bg:'ruin',rule:'Race to 16 VP. Start with one rune matching your pawn. Uncover artifacts and hunt guardians.',story:'Beneath the library, the floor slides into new patterns. Gather the runes carved into its tiles. The first explorer to uncover an artifact breaks the Gate’s seal.'},
+ {name:'Starfall Armada',map:'The Astral Sea',team:'Captains',goal:10,set:[0,3,4,5],bg:'sky',rule:'Race to 10 VP. Your first Slide each turn is free. On a colored tile, it also earns one matching rune.',story:'The stars are islands and the currents between them run with gold. Sail the broken fleet through the maelstrom before a rival takes the charts.'},
  {name:'Spire Syndicate',map:'The Cloud Exchange',team:'Mages',goal:12,set:[1,3,2,4],bg:'city',rule:'Race to 12 VP. On a colored tile, spend 2 AP and one of each color to build a spire for 2 VP. Limit two per mage.',story:'Above the fog, rival firms of wizards fight for the skyline. Convert a full set of runes into a new tower before the clouds close in.'}
 ];
 // Pawn order matches the portrait roster. Floor order stays independent of seat order.
@@ -31,17 +31,17 @@ const cards=[
  ['Watchtower',2,'On a colored tile, gain 2 matching runes and 2 shield.'],
  ['Candy Prison',2,'Choose a rival within 2 spaces. They cannot hit anyone, even on entry, through their next turn.'],
  ['Sonic Key',1,'Choose a rival within 1 space. On their next turn they cannot use active cards. Passives still work.'],
- ['Art Degree',1,'Swap your tile for a spare of another active color. Keep all riders. D4 stays fixed.'],
+ ['Art Degree',1,'Replace your colored tile with a spare of another active color. Keep all riders. You cannot replace the Gate.'],
  ['Veil Umbrella',1,'Take 1 Block. It cancels the next hit against you, then clears. Remove it at turn start. Limit 1.'],
  ['Duplication Ring',2,'Gain 3 runes of any active color you already hold.'],
  ['Genesis',2,'Spend 1 of 4 shared counters. Copy your colored tile into a touching gap, even diagonally.'],
- ['Sprout',0,'At harvest, gain 1 extra of your tile’s color. None at D4.'],
+ ['Sprout',0,'Harvest 1 extra rune matching your colored tile. No bonus on the Gate.'],
  ['Flourish',1,'Take 1 rune of any active color.'],
  ['Spyglass',2,'Copy a rival’s harvest in range 2. They keep theirs. Skip empty harvests.'],
  ['Pyramid Scheme',2,'Choose a color you hold. Gain that much again, up to 3.'],
  ['Root of All Evil',3,'Take up to 2 runes of one color from each rival, bypassing shields.'],
  ['Strider',0,'Your first Move each turn costs 0 AP. If you already took a Move action, start next turn.'],
- ['Long Arms',1,'Pick a colored tile. Slide it and all riders one edge into a gap. No entry hit.'],
+ ['Long Arms',1,'Slide any tile, including the Gate, one edge into a gap. All riders move with it. No entry hit.'],
  ['Moon Shoes',1,'Jump over one gap in a straight line, even diagonally. Hit on entry.'],
  ['Wind Skates',1,'Move to another tile in range 2 across gaps. Hit on entry.'],
  ['Gate Compass',1,'Move to any other tile. Hit one eligible enemy on entry.'],
@@ -90,7 +90,7 @@ function create({mode=0,n=4,set=modes[mode].set,seed=1,opt={},record=true,names=
   }
   log(g,'Each explorer starts with one rune of their pawn’s color.')
  }
- log(g,'The gate is quiet. Uncover the first artifact to wake it.');begin(g);return g;
+ log(g,'The Gate starts at D4. The first explorer to uncover an artifact breaks its seal.');begin(g);return g;
 }
 function begin(g){const p=cur(g);g.ap=5;g.used=[];g.focus=false;g.trade=false;g.walk=false;g.slide=false;g.raided=[];g.visited=[p.at];p.hits=0;p.shield=def(p);p.guard=0;p.ward=false;p.blockSource=null;log(g,p.name+' begins a turn.',p.id)}
 function harvest(g,p,at=p.at){let r=zero();for(let a of [at,...near[at]]){let c=g.grid[a];if(c>=0&&c<6)r[c]++}if(g.grid[at]<6&&has(p,15))r[g.grid[at]]++;return r}
@@ -125,7 +125,8 @@ function hit(g,p,q,mult=1,bonus=0){
  if(!q.hp){remove(g,q);if(q.owner<0){(p.guardians??=[]).push(q.level);}g.metrics.kills++;log(g,p.name+' defeated '+q.name+' • +'+q.vp+' VP, +'+n+' '+suits[q.color]+'.',p.id)}
  else log(g,p.name+' hit '+q.name+' • +'+n+' '+suits[q.color]+'.',p.id)
 }
-function spawn(g,l,at=24,owner=-1,hp=0,attack=0){
+function gateAt(g){return g.grid.indexOf(6)}
+function spawn(g,l,at=gateAt(g),owner=-1,hp=0,attack=0){
  let m=owner<0?{...beasts[l-1],color:pick(g,g.set)}:{name:g.ps[owner].name+'’s familiar',hp,speed:2,atk:attack,vp:0,color:5,level:0};
  Object.assign(m,{at,owner,id:++g.lastId,armor:0});g.ms.unshift(m);log(g,m.name+' appeared at '+coord(at)+'. '+m.hp+' HP, '+m.atk+' attack. '+(owner<0?'Players':'Rivals')+' earn 1 '+suits[m.color]+' per HP removed.');return m
 }
@@ -176,21 +177,15 @@ function endTurn(g){
  g.turn=(g.first+g.step)%g.n;begin(g)
 }
 function moveTile(g,src,to){g.grid[to]=g.grid[src];g.grid[src]=-1;for(let q of g.ps.concat(g.ms))if(q.at===src)q.at=to;g.metrics.slides++}
-// An isolated D4 has no income or slide. A normal Move may reach a nearest platform.
-function cutOff(g,a){return a===24&&touch[a].every(b=>g.grid[b]===-1)}
-function walks(g,a){
- if(!cutOff(g,a))return touch[a].filter(b=>g.grid[b]>=0);
- const floor=spaces.filter(b=>g.grid[b]>=0&&g.grid[b]<6);
- const radius=Math.min(...floor.map(b=>dist(a,b)));
- return floor.filter(b=>dist(a,b)===radius)
-}
+// All tiles slide, so a stranded player can reconnect without a special Move.
+function walks(g,a){return touch[a].filter(b=>g.grid[b]>=0)}
 function options(g){
  if(g.end)return [];
  const p=cur(g),a=p.at,c=g.grid[a],list=[],enemies=targets(g,p),own=g.ms.find(m=>m.owner===p.id);
  const push=(k,cost,x={})=>{if(cost<=g.ap)list.push({k,cost,...x})};
  function enter(to,cost,id){const there=enemies.filter(t=>t.at===to);for(let q of there.length?there:[null])push(id==null?'walk':'use',cost,{to,id,target:q?.id})}
  for(let b of walks(g,a))enter(b,has(p,20)&&!g.walk?0:1);
- if(c!==6)for(let b of near[a])if(g.grid[b]<0)push('slide',g.mode===1&&!g.slide?0:1,{to:b});
+ for(let b of near[a])if(g.grid[b]<0)push('slide',g.mode===1&&!g.slide?0:1,{to:b});
  for(let q of enemies)if(taxi(q.at,a)<=1)push('hit',1,{to:q.at,target:q.id});
  if(c<6&&!g.focus)push('focus',1,{c});
  if(!g.trade)for(let src of g.set)if(p.r[src]>=2)for(let b of g.set)if(src!==b)push('trade',1,{src,c:b});
@@ -204,7 +199,7 @@ function options(g){
   if([9,10,17].includes(id))for(let q of g.ps)if(p!==q&&dist(a,q.at)<=(id===10?1:2)&&(id===17?total(harvest(g,q))>0:id===9?!q.ice:!q.mute))use({target:q.id,to:q.at});
   if([11,13,16,18,19].includes(id))for(let b of g.set)if((id===11?c<6&&b!==c:id===13||id===18?p.r[b]>0:id===19?g.ps.some(q=>q!==p&&q.r[b]>0):true))use({c:b});
   if(id===14&&c<6&&g.extra<4)for(let b of touch[a])if(g.grid[b]<0)use({to:b});
-  if(id===21)for(let src of spaces)if(g.grid[src]>=0&&g.grid[src]<6)for(let b of near[src])if(g.grid[b]===-1)use({src,to:b});
+  if(id===21)for(let src of spaces)if(g.grid[src]>=0)for(let b of near[src])if(g.grid[b]===-1)use({src,to:b});
   if(id>=22&&id<=24)for(let b of spaces){if(g.grid[b]<0||b===a)continue;if(id===22&&(dist(a,b)!==2||Math.abs(x(a)-x(b))===1||Math.abs(y(a)-y(b))===1||g.grid[(a+b)/2]!==-1))continue;if(id===23&&dist(a,b)>2)continue;enter(b,cost,id)}
   if([25,26,29].includes(id)&&!own)for(let b of touch[a])if(g.grid[b]>=0)use({to:b});
   if(id===27)for(let q of g.ms)if(dist(q.at,a)<=2)use({to:q.at,target:q.id});
@@ -226,18 +221,18 @@ function apply(g,o){
  if(k==='buy'&&(g.end||g.ap<2||!canBuy(g,p,cards[id])))return false;
  g.ap-=cost;
  if(k==='walk'||k==='use'&&id>=22&&id<=24){p.at=to;g.visited.push(to);if(k==='walk')g.walk=true;log(g,p.name+' moved to '+coord(to)+'.',p.id);if(q)hit(g,p,q)}
- if(k==='slide'){moveTile(g,a,to);g.visited.push(to);if(g.mode===1&&!g.slide)p.r[g.grid[to]]++;g.slide=true;log(g,p.name+' slid to '+coord(to)+'.',p.id)}
+ if(k==='slide'){moveTile(g,a,to);g.visited.push(to);if(g.mode===1&&!g.slide&&g.grid[to]<6)p.r[g.grid[to]]++;g.slide=true;log(g,p.name+(g.grid[to]===6?' slid the Gate to ':' slid to ')+coord(to)+'.',p.id)}
  if(k==='hit')hit(g,p,q);
  if(k==='focus'){p.r[c]++;g.focus=true;log(g,p.name+' gathered 1 '+suits[c]+' rune.',p.id)}
  if(k==='trade'){p.r[src]-=2;p.r[c]++;g.trade=true;log(g,p.name+' traded 2 '+suits[src]+' runes for 1 '+suits[c]+' rune.',p.id)}
  if(k==='build'){g.set.forEach(i=>p.r[i]--);p.spires++;log(g,p.name+' raised a spire • +2 VP.',p.id)}
  if(k==='buy'){
-  p.r[cards[id].c]-=price(g,id);p.cards.push(id);g.metrics.buys++;g.open=true;
+  p.r[cards[id].c]-=price(g,id);p.cards.push(id);g.metrics.buys++;const first=!g.open;g.open=true;
   const splits=advances(g,p,id),preferred=Number.isInteger(o.boost)?o.boost:1;
   const gain=splits.find(s=>s.attack<=preferred)||splits[splits.length-1];
   p.power+=gain.attack;p.wall+=gain.shield;
   const gains=[gain.attack?'+'+gain.attack+' attack':'',gain.shield?'+'+gain.shield+' base shield':''].filter(Boolean);
-  log(g,p.name+' uncovered '+cards[id].name+' • +'+cards[id].vp+' VP • '+(gains.join(', ')||'Both stats at maximum')+'.',p.id)
+  log(g,p.name+' uncovered '+cards[id].name+' • +'+cards[id].vp+' VP • '+(gains.join(', ')||'Both stats at maximum')+(first?'. The Gate’s seal is broken.':'.'),p.id)
  }
  if(k==='use'){
   g.used.push(id);g.metrics.uses++;log(g,p.name+' used '+cards[id].name+'.',p.id);
@@ -247,7 +242,7 @@ function apply(g,o){
   if(id===11)g.grid[a]=c;if(id===13)p.r[c]+=3;if(id===14){g.grid[to]=g.grid[a];g.extra++;log(g,'Genesis · '+suits[g.grid[a]]+' at '+coord(to)+' · '+(4-g.extra)+' copies left.',p.id)}
   if(id===16)p.r[c]++;if(id===17)add(p,harvest(g,q));if(id===18)p.r[c]+=Math.min(3,p.r[c]);
   if(id===19)for(let z of g.ps)if(z!==p){let n=Math.min(2,z.r[c]);p.r[c]+=n;z.r[c]-=n}
-  if(id===21){moveTile(g,src,to);log(g,p.name+' slid '+coord(src)+' to '+coord(to)+' with Long Arms.',p.id)}
+  if(id===21){moveTile(g,src,to);log(g,p.name+' slid '+(g.grid[to]===6?'the Gate from ':'')+coord(src)+' to '+coord(to)+' with Long Arms.',p.id)}
   if([25,26,29].includes(id))spawn(g,0,to,p.id,id===25?2:id===26?3:5,id===25?1:id===26?2:3);
   if(id===27){remove(g,q);p.r[5]+=2;log(g,p.name+' removed '+q.name+' · +2 Summoning, no VP.',p.id)}
   if(id===28){let m=g.ms.find(t=>t.owner===p.id);m.hp+=2;stalk(g,m)}
@@ -277,10 +272,10 @@ function bot(g,style=0,list=options(g)){
   if(k==='walk'||k==='slide'||k==='use'&&id>=22&&id<=24){
    let t;if(k==='slide'){let old=g.grid[a];g.grid[to]=old;g.grid[a]=-1;t=harvest(g,p,to);g.grid[to]=-1;g.grid[a]=old}else t=harvest(g,p,to);
    v=(income(t)-here)*1.55*farm+(cost===0?.85:0);
-   if(k==='slide'&&cost===0)v+=2.8;
+   if(k==='slide'&&cost===0&&g.grid[a]<6)v+=2.8;
    if(g.visited.includes(to))v-=3;
    if(!p.ice&&g.ap>cost&&g.ms.some(m=>m.owner!==p.id&&taxi(m.at,to)<=1&&taxi(m.at,a)>1))v+=3.8*hunt;
-   if(!g.focus&&g.grid[to]!==6&&g.grid[a]===6)v+=1.2;
+   if(k!=='slide'&&!g.focus&&g.grid[to]!==6&&g.grid[a]===6)v+=1.2;
    if(g.grid[to]<6&&g.grid[to]>=0&&p.r[g.grid[to]]===2&&!g.focus&&g.ap>=4)v+=2.5
   }
   if(k==='hit'||(k==='use'&&id<5)||target!=null&&(k==='walk'||(k==='use'&&id>=22&&id<=24))){
@@ -340,7 +335,7 @@ function batch(cfg,count,start=0){
  }
  return res
 }
-return {suits,colors,modes,pawnFamilies,floorChoice,goal,cards,beasts,high,low,std,pos,layout,spaces,near,touch,coord,taxi,dist,zero,total,score,guardianVP,has,atk,def,cur,price,owner,uniqueCards,canBuy,advances,cutOff,walks,create,harvest,report,spawn,pursuit,options,apply,styles,bot,play,batch}
+return {suits,colors,modes,pawnFamilies,floorChoice,goal,cards,beasts,high,low,std,pos,layout,spaces,near,touch,coord,taxi,dist,zero,total,score,guardianVP,has,atk,def,cur,price,owner,uniqueCards,canBuy,advances,gateAt,walks,create,harvest,report,spawn,pursuit,options,apply,styles,bot,play,batch}
 })();
 if(typeof module!=='undefined')module.exports=Game;
 
