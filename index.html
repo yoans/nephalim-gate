@@ -286,12 +286,28 @@ a:focus-visible{outline:2px solid var(--gold);outline-offset:4px}nav{white-space
 .cardlist .claimed img{filter:saturate(.35);opacity:.68}
 .sold{display:inline-flex;align-items:center;color:var(--owner);gap:6px}
 .sold:before{content:'';display:inline-block;width:.62em;height:.62em;border-radius:50%;background:currentColor}
+/* Uncover and Use are separate actions, even before a player has a card. */
+.artifact-actions{display:grid;grid-template-columns:1.08fr 1fr;gap:.6em}
+.artifact-actions .btn{min-width:0;padding:clamp(9px,1.35vh,15px) 3px;gap:5px;color:#ffe1a4;background:linear-gradient(110deg,#463326,#292722);border-color:#98724a;font-size:1em;white-space:nowrap}
+.artifact-actions .btn small{padding:0;color:inherit;font-size:.82em;font-weight:500}
+.artifact-actions .market{color:#c7eeea;background:linear-gradient(110deg,#143f45,#112931);border-color:#407475}
+.artifact-actions .can-act{border-color:#ffcb73;box-shadow:0 0 8px #efbd473b inset}
+.artifact-actions .market.can-act{border-color:#81dfcf;box-shadow:0 0 8px #45ded833 inset}
+.artifact-actions .can-act small{color:#281806;background:#ffda93;border-radius:3px;padding:2px 4px;font-weight:650}
+.artifact-actions .market.can-act small{background:#a8f4de}
+.collected{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.guardian-kept{border:1px solid #aa8d55;overflow:hidden;border-radius:7px;background:#33261b;display:flex;flex-direction:column;align-items:center;position:relative}
+.guardian-kept img{width:7.6em;height:6.3em}
+.guardian-kept span{font-size:.82em;padding:4px 0}
+.guardian-kept b{position:absolute;top:3px;right:3px;color:var(--gold);background:#10262d;border:1px solid #b29660;border-radius:4px;padding:2px 5px;font-size:.87em}
+@media(min-width:800px) and (max-width:1130px){.artifact-actions{gap:5px}.artifact-actions .btn{font-size:.89em;gap:3px}}
+@media(max-width:799px){.artifact-actions{gap:4px;grid-template-columns:1.12fr 1fr}.artifact-actions .btn{font-size:.92em;padding:3px 0;gap:1px;flex-direction:column;line-height:1.2}.artifact-actions .can-act small{padding:1px 4px}.artifact-actions+.end{padding:6px 0}}
 </style></head><body><div id="scene"></div>
 <header class="row"><div class="flex" id="brand"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="32" cy="32" r="22"/><circle cx="32" cy="32" r="15"/><path d="M32 1 40 25 63 32 40 39 32 63 24 39 1 32 24 25Z" fill="#0b2430"/><path d="m32 10 4 19 17 3-17 3-4 19-4-19-17-3 17-3Z" fill="currentColor"/><path d="m11 11 9 4-5 5Zm42 0-4 9-5-5ZM11 53l4-9 5 5Zm42 0-9-4 5-5Z" fill="currentColor"/><circle cx="32" cy="32" r="4" fill="#142730"/></svg><h1 id="title">Nephalim Gate</h1></div><nav class="flex" id="nav"></nav></header>
 <main><aside id="left" class="stack"><section class="panel" id="roster"></section><section class="panel" id="gate"></section></aside>
 <section id="arena"><div id="round" class="mid"></div><div id="frame"><i class="corner"></i><i class="corner"></i><i class="corner"></i><i class="corner"></i><div id="coords" aria-hidden="true"></div><div id="grid" role="group" aria-label="Sliding board, columns A through G and rows 1 through 7"></div></div><div id="hint" class="mid"><span class="hint-icon" aria-hidden="true">i</span><span id="hint-text" role="status"></span><button id="hint-cancel" onclick="pickAction('walk')" hidden>Cancel</button></div></section>
 <section class="panel" id="right"></section></main>
 <dialog id="dialog"><div id="dhead" class="row"><h2 id="dtitle"></h2><button aria-label="Close" id="close" onclick="dismiss()"></button></div><div id="dcontent"></div></dialog>
-<script src="core.js?v=runes16a"></script>
-<script src="game.js?v=runes16a"></script>
+<script src="core.js?v=pawns16b"></script>
+<script src="game.js?v=pawns16b"></script>
 </body></html>

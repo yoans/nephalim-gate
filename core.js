@@ -47,7 +47,7 @@ const cards=[
  ['Gate Compass',1,'Move to any other tile. Hit one eligible enemy on entry.'],
  ['Call of Dust',2,'Place your familiar on a touching tile, even diagonally. It has 2 HP and 1 attack. One per player.'],
  ['Twin Moths',2,'Place your familiar on a touching tile, even diagonally. It has 3 HP and 2 attack. One per player.'],
- ['Desummon',1,'Remove a creature in range 2, even your familiar. Gain 2 violet runes. No trophy.'],
+ ['Desummon',1,'Remove a creature in range 2, even your familiar. Gain 2 violet runes. No pawn or VP.'],
  ['Wolf Pack',1,'Add 2 HP to your familiar. It takes an extra turn now, chasing and hitting by the usual rules.'],
  ['Violet Wyrm',2,'Place your familiar on a touching tile, even diagonally. It has 5 HP and 3 attack. One per player.']
 ].map(([name,ap,text],id)=>({id,name,ap,text,c:Math.floor(id/5),vp:id%5+1}));
@@ -63,7 +63,8 @@ const pos=[9,10,11,15,17,19,22,23,24,25,26,29,31,33,37,38,39],layout=[0,1,2,1,0,
 const spaces=Array.from({length:49},(_,i)=>i),x=i=>i%7,y=i=>Math.floor(i/7),dist=(a,b)=>Math.max(Math.abs(x(a)-x(b)),Math.abs(y(a)-y(b))),taxi=(a,b)=>Math.abs(x(a)-x(b))+Math.abs(y(a)-y(b)),touch=spaces.map(a=>spaces.filter(b=>dist(a,b)===1)),near=spaces.map(a=>spaces.filter(b=>taxi(a,b)===1)),coord=a=>'ABCDEFG'[x(a)]+(y(a)+1);
 function rand(g){g.seed=(Math.imul(1664525,g.seed)+1013904223)>>>0;return g.seed/4294967296}
 function pick(g,list){return list[Math.floor(rand(g)*list.length)]}
-const zero=()=>[0,0,0,0,0,0],total=a=>a.reduce((s,n)=>s+n,0),score=p=>p.trophies+p.spires*2+p.cards.reduce((s,id)=>s+cards[id].vp,0),has=(p,id)=>p.cards.includes(id),atk=p=>p.power+Number(has(p,0)&&!p.hits),def=p=>p.wall+Number(has(p,5)),cur=g=>g.ps[g.turn],price=(g,id)=>g.opt.price[id%5];
+const guardianVP=p=>(p.trophies||0)+(p.guardians||[]).reduce((sum,level)=>sum+beasts[level-1].vp,0);
+const zero=()=>[0,0,0,0,0,0],total=a=>a.reduce((s,n)=>s+n,0),score=p=>guardianVP(p)+p.spires*2+p.cards.reduce((s,id)=>s+cards[id].vp,0),has=(p,id)=>p.cards.includes(id),atk=p=>p.power+Number(has(p,0)&&!p.hits),def=p=>p.wall+Number(has(p,5)),cur=g=>g.ps[g.turn],price=(g,id)=>g.opt.price[id%5];
 // Inventory is the source of truth. Removing a card immediately reopens that market slot.
 function owner(g,id){return g.ps.find(p=>has(p,id))}
 function uniqueCards(g){
@@ -81,7 +82,7 @@ function create({mode=0,n=4,set=modes[mode].set,seed=1,opt={},record=true,names=
  let legend=[...set];if(g.opt.mixColors)for(let i=3;i>0;i--){let j=Math.floor(rand(g)*(i+1));[legend[i],legend[j]]=[legend[j],legend[i]]}const seq=layout.map(c=>c<0?6:legend[c]);
  if(shuffle){const ids=pos.map((a,i)=>i).filter(i=>taxi(pos[i],24)>1);for(let i=ids.length-1;i>0;i--){const a=ids[i],b=ids[Math.floor(rand(g)*(i+1))];[seq[a],seq[b]]=[seq[b],seq[a]]}}
  pos.forEach((a,i)=>g.grid[a]=seq[i]);
- for(let i=0;i<n;i++)g.ps.push({name:names[i]||['Rowan','Mira','Torren','Lyra'][i],id:i,at:(n===2?[17,31]:[17,23,31,25])[i],r:zero(),power:1,wall:1,shield:1,cards:[],trophies:0,spires:0,guard:0,ward:false,ice:false,mute:false,hits:0});
+ for(let i=0;i<n;i++)g.ps.push({name:names[i]||['Rowan','Mira','Torren','Lyra'][i],id:i,at:(n===2?[17,31]:[17,23,31,25])[i],r:zero(),power:1,wall:1,shield:1,cards:[],guardians:[],spires:0,guard:0,ward:false,ice:false,mute:false,hits:0});
  if(mode===0){
   for(const p of g.ps){
    const c=roster?pawnFamilies[roster[p.id]]:g.set[p.id];
@@ -121,7 +122,7 @@ function hit(g,p,q,mult=1,bonus=0){
  if(q.id<10){g.raided.push(q.id);g.metrics.raids++;damage(g,p,q,d);return}
  if(q.armor){d=Math.max(0,d-1);q.armor=0;if(!d){log(g,q.name+' lost its armor. Hit again to damage it.',p.id);return}}
  let n=Math.min(q.hp,d);q.hp-=n;p.r[q.color]+=n;
- if(!q.hp){remove(g,q);p.trophies+=q.vp;g.metrics.kills++;log(g,p.name+' defeated '+q.name+' • +'+q.vp+' VP, +'+n+' '+suits[q.color]+'.',p.id)}
+ if(!q.hp){remove(g,q);if(q.owner<0){(p.guardians??=[]).push(q.level);}g.metrics.kills++;log(g,p.name+' defeated '+q.name+' • +'+q.vp+' VP, +'+n+' '+suits[q.color]+'.',p.id)}
  else log(g,p.name+' hit '+q.name+' • +'+n+' '+suits[q.color]+'.',p.id)
 }
 function spawn(g,l,at=24,owner=-1,hp=0,attack=0){
@@ -334,12 +335,12 @@ function batch(cfg,count,start=0){
   let points=g.ps.map(score).sort((a,b)=>b-a);res.margin+=points[0]-points[1];
   if(g.winners.length>1)res.ties++;if(g.end==='limit')res.limit++;
   for(let p of g.ps)res.vp[p.id]+=score(p);
-  for(let j of g.winners){let f=1/g.winners.length;res.wins[j]+=f;res.style[styles?.[j]||0]+=f;res.trophies+=g.ps[j].trophies*f;if(buyer===j)res.firstBuyer+=f;if(leaders.includes(j))res.early+=f/leaders.length;for(let c of new Set(g.ps[j].cards.map(id=>cards[id].c)))res.colorWins[c]+=f;for(let id of g.ps[j].cards)res.colors[cards[id].c]+=f}
+  for(let j of g.winners){let f=1/g.winners.length;res.wins[j]+=f;res.style[styles?.[j]||0]+=f;res.trophies+=guardianVP(g.ps[j])*f;if(buyer===j)res.firstBuyer+=f;if(leaders.includes(j))res.early+=f/leaders.length;for(let c of new Set(g.ps[j].cards.map(id=>cards[id].c)))res.colorWins[c]+=f;for(let id of g.ps[j].cards)res.colors[cards[id].c]+=f}
   for(let k in g.metrics)res.metrics[k]=(res.metrics[k]||0)+g.metrics[k]
  }
  return res
 }
-return {suits,colors,modes,pawnFamilies,floorChoice,goal,cards,beasts,high,low,std,pos,layout,spaces,near,touch,coord,taxi,dist,zero,total,score,has,atk,def,cur,price,owner,uniqueCards,canBuy,advances,cutOff,walks,create,harvest,report,spawn,pursuit,options,apply,styles,bot,play,batch}
+return {suits,colors,modes,pawnFamilies,floorChoice,goal,cards,beasts,high,low,std,pos,layout,spaces,near,touch,coord,taxi,dist,zero,total,score,guardianVP,has,atk,def,cur,price,owner,uniqueCards,canBuy,advances,cutOff,walks,create,harvest,report,spawn,pursuit,options,apply,styles,bot,play,batch}
 })();
 if(typeof module!=='undefined')module.exports=Game;
 
