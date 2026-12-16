@@ -3,7 +3,7 @@ const Game=(()=>{
 const suits=['Attack','Defense','Magic','Scavenge','Movement','Summoning'];
 const colors=['#ff7971','#78b7ff','#62dda5','#ffc262','#60e6e6','#db9bff'];
 const modes=[
- {name:'Nephalim Gate',map:'The Sunken Archive',team:'Explorers',goal:12,set:[0,2,1,5],bg:'ruin',rule:'Race to 12 VP. Recover artifacts and hunt the guardians of the buried gate.',story:'Four expeditions have reached a buried library. Its stone floor rearranges itself underfoot. Every secret you take wakes something beneath it.'},
+ {name:'Nephalim Gate',map:'The Sunken Archive',team:'Explorers',goal:16,set:[0,2,1,5],bg:'ruin',rule:'Race to 16 VP. Start with one resource matching your pawn. Recover artifacts and hunt guardians.',story:'Four expeditions have reached a buried library. Its stone floor rearranges itself underfoot. Every secret you take wakes something beneath it.'},
  {name:'Starfall Armada',map:'The Astral Sea',team:'Captains',goal:10,set:[0,3,4,5],bg:'sky',rule:'Race to 10 VP. Your first slide each turn is free and pays one resource of the tile you ride.',story:'The stars are islands and the currents between them run with gold. Sail the broken fleet through the maelstrom before a rival takes the charts.'},
  {name:'Spire Syndicate',map:'The Cloud Exchange',team:'Mages',goal:12,set:[1,3,2,4],bg:'city',rule:'Race to 12 VP. On a colored tile, spend 2 AP and one of each color to build a spire for 2 VP. Limit two per mage.',story:'Above the fog, rival firms of wizards fight for the skyline. Convert a full set of reagents into a new tower before the clouds close in.'}
 ];
@@ -20,19 +20,19 @@ function floorChoice({mode=0,n=4,roster,extra=[],set=modes[mode].set}){
 }
 
 const cards=[
- ['Brass Knuckles',0,'Add 1 attack to your first hit each turn, even on entry.'],
+ ['Brass Knuckles',0,'Add 1 attack to your first hit each turn. Entry counts. Already hit someone? Start next turn.'],
  ['Long Sword',1,'Hit a target on a touching tile, including diagonals, for attack +1.'],
  ['Sun Bow',2,'Hit one target within range 2 for attack +1.'],
  ['Nunchucks',2,'Deal twice your attack to a target within range 1.'],
  ['Power Stone',3,'Hit any target on the board for twice your attack.'],
  ['Turtle Shell',0,'At turn start, set shield to base +1.'],
  ['Wall in a Can',1,'Gain 2 shield until your next turn.'],
- ['Shield Bubble',2,'Mark Block. Cancel the next hit, then clear. Expires at turn start. No stacking.'],
+ ['Shield Bubble',2,'Cancel the next hit against you, then discard the Block marker. It expires as your next turn starts.'],
  ['Watchtower',2,'On a colored tile, gain 2 of its color and 2 shield.'],
- ['Candy Prison',2,'Mark No hits on a rival in range 2. No damage or entry hits through their next turn.'],
- ['Sonic Key',1,'Mark Silence on a rival in range 1. No activations next turn. Passives still work.'],
+ ['Candy Prison',2,'Choose a rival within 2 spaces. They cannot hit anyone, even on entry, through their next turn.'],
+ ['Sonic Key',1,'Choose a rival within 1 space. On their next turn they cannot use active cards. Passives still work.'],
  ['Art Degree',1,'Swap your tile for a spare of another active color. Keep all riders. D4 stays fixed.'],
- ['Veil Umbrella',1,'Mark Block. Cancel the next hit, then clear. Expires at turn start. No stacking.'],
+ ['Veil Umbrella',1,'Cancel the next hit against you, then discard the Block marker. It expires as your next turn starts.'],
  ['Duplication Ring',2,'Gain 3 of any active color you already hold.'],
  ['Genesis',2,'Spend 1 of 4 shared counters. Copy your colored tile into a touching gap, even diagonally.'],
  ['Sprout',0,'At harvest, gain 1 extra of your tile’s color. None at D4.'],
@@ -40,7 +40,7 @@ const cards=[
  ['Spyglass',2,'Copy a rival’s harvest in range 2. They keep theirs. Skip empty harvests.'],
  ['Pyramid Scheme',2,'Choose a color you hold. Gain that much again, up to 3.'],
  ['Root of All Evil',3,'Take up to 2 of one chosen color from each rival, bypassing shields.'],
- ['Strider',0,'First Move costs 0 AP. Already moved? This starts next turn.'],
+ ['Strider',0,'Your first Move each turn costs 0 AP. If you already took a Move action, start next turn.'],
  ['Long Arms',1,'Pick a colored tile. Slide it and all riders one edge into a gap. No entry hit.'],
  ['Moon Shoes',1,'Jump over one gap in a straight line, even diagonally. Hit on entry.'],
  ['Wind Skates',1,'Move to another tile in range 2 across gaps. Hit on entry.'],
@@ -73,13 +73,22 @@ function uniqueCards(g){
 function canBuy(g,p,a){return g.set.includes(a.c)&&p.r[a.c]>=price(g,a.id)&&!owner(g,a.id)}
 
 function log(g,t,k=-1){if(g.log){g.log.unshift({t,k,round:g.round});if(g.log.length>150)g.log.pop()}}
+// A save without a goal predates the 16 VP tabletop revision.
+function goal(g){return g.goal??(g.mode===0?12:modes[g.mode].goal)}
 function create({mode=0,n=4,set=modes[mode].set,seed=1,opt={},record=true,names=[],shuffle=false,roster,extra}={}){
  if(roster)set=floorChoice({mode,n,roster,extra,set}).set;
- const g={mode,n,set:[...set],seed:seed>>>0,original:seed>>>0,opt:{...std,...opt},round:1,turn:0,first:0,step:0,ps:[],ms:[],wave:0,lastId:9,grid:Array(49).fill(-1),log:record?[]:null,open:false,end:false,winners:[],extra:0,metrics:{buys:0,kills:0,raids:0,stolen:0,uses:0,slides:0,hits:0}};
+ const g={mode,n,goal:modes[mode].goal,set:[...set],seed:seed>>>0,original:seed>>>0,opt:{...std,...opt},round:1,turn:0,first:0,step:0,ps:[],ms:[],wave:0,lastId:9,grid:Array(49).fill(-1),log:record?[]:null,open:false,end:false,winners:[],extra:0,metrics:{buys:0,kills:0,raids:0,stolen:0,uses:0,slides:0,hits:0}};
  let legend=[...set];if(g.opt.mixColors)for(let i=3;i>0;i--){let j=Math.floor(rand(g)*(i+1));[legend[i],legend[j]]=[legend[j],legend[i]]}const seq=layout.map(c=>c<0?6:legend[c]);
  if(shuffle){const ids=pos.map((a,i)=>i).filter(i=>taxi(pos[i],24)>1);for(let i=ids.length-1;i>0;i--){const a=ids[i],b=ids[Math.floor(rand(g)*(i+1))];[seq[a],seq[b]]=[seq[b],seq[a]]}}
  pos.forEach((a,i)=>g.grid[a]=seq[i]);
  for(let i=0;i<n;i++)g.ps.push({name:names[i]||['Rowan','Mira','Torren','Lyra'][i],id:i,at:(n===2?[17,31]:[17,23,31,25])[i],r:zero(),power:1,wall:1,shield:1,cards:[],trophies:0,spires:0,guard:0,ward:false,ice:false,mute:false,hits:0});
+ if(mode===0){
+  for(const p of g.ps){
+   const c=roster?pawnFamilies[roster[p.id]]:g.set[p.id];
+   p.r[c]=1;
+  }
+  log(g,'Each explorer starts with one resource of their pawn’s color.')
+ }
  log(g,'The gate is quiet. The first purchase will wake it.');begin(g);return g;
 }
 function begin(g){const p=cur(g);g.ap=5;g.used=[];g.focus=false;g.trade=false;g.walk=false;g.slide=false;g.raided=[];g.visited=[p.at];p.hits=0;p.shield=def(p);p.guard=0;p.ward=false;log(g,p.name+' begins a turn.',p.id)}
@@ -88,7 +97,7 @@ const add=(p,r)=>r.forEach((v,c)=>p.r[c]+=v);
 function richest(p){let i=0;for(let j=1;j<6;j++)if(p.r[j]>p.r[i])i=j;return i}
 function report(g,p,r){return g.set.filter(c=>r[c]).map(c=>r[c]+' '+suits[c]).join(', ')||'nothing'}
 function finish(g,reason){let best=Math.max(...g.ps.map(score));g.winners=g.ps.filter(p=>score(p)===best).map(p=>p.id);g.end=reason;log(g,g.winners.map(i=>g.ps[i].name).join(' & ')+' '+(g.winners.length>1?'tie':'wins')+' with '+best+' VP.')}
-function check(g){if(g.opt.finish==='instant'&&score(cur(g))>=modes[g.mode].goal)finish(g,'goal')}
+function check(g){if(g.opt.finish==='instant'&&score(cur(g))>=goal(g))finish(g,'goal')}
 function damage(g,from,p,d,actor=from?.name){
  const event=actor?actor+' hit '+p.name:p.name+' was hit';
  if(p.ward){p.ward=false;log(g,p.name+' blocked a hit.',p.id);return}
@@ -155,7 +164,7 @@ function endTurn(g){
  let p=cur(g),r=harvest(g,p);add(p,r);p.guard=Math.min(g.opt.guard??2,g.ap);p.shield+=p.guard;p.ice=p.mute=false;
  if(g.log)log(g,p.name+' collected '+report(g,p,r)+(p.guard?' • +'+p.guard+' guard':'')+'.',p.id);
  if(++g.step===g.n){
-  if(g.ps.some(p=>score(p)>=modes[g.mode].goal))return finish(g,'goal');
+  if(g.ps.some(p=>score(p)>=goal(g)))return finish(g,'goal');
   if(g.round>=g.opt.limit)return finish(g,'limit');
   phase(g);g.round++;g.step=0;
   if(g.opt.order==='random')g.first=Math.floor(rand(g)*g.n);
@@ -234,7 +243,7 @@ function apply(g,o){
 
 const styles=['Balanced','Hunter','Collector','Raider'];
 function bot(g,style=0,list=options(g)){
- const p=cur(g),a=p.at,need=modes[g.mode].goal-score(p),strength=atk(p),r=p.r,base=harvest(g,p);
+ const p=cur(g),a=p.at,need=goal(g)-score(p),strength=atk(p),r=p.r,base=harvest(g,p);
  const hunt=style===1?1.45:style===2?.68:1,loot=style===3?1.8:style===2?.6:1,farm=style===2?1.35:1;
  let best=-Infinity,ans;
  const supply=(c,n=1)=>r[c]<3&&r[c]+n>=3?2.8:r[c]<6?1.8:.9;
@@ -317,7 +326,7 @@ function batch(cfg,count,start=0){
  }
  return res
 }
-return {suits,colors,modes,pawnFamilies,floorChoice,cards,beasts,high,low,std,pos,layout,spaces,near,touch,coord,taxi,dist,zero,total,score,has,atk,def,cur,price,owner,uniqueCards,canBuy,cutOff,walks,create,harvest,report,spawn,pursuit,options,apply,styles,bot,play,batch}
+return {suits,colors,modes,pawnFamilies,floorChoice,goal,cards,beasts,high,low,std,pos,layout,spaces,near,touch,coord,taxi,dist,zero,total,score,has,atk,def,cur,price,owner,uniqueCards,canBuy,cutOff,walks,create,harvest,report,spawn,pursuit,options,apply,styles,bot,play,batch}
 })();
 if(typeof module!=='undefined')module.exports=Game;
 
