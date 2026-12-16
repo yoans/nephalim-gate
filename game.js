@@ -84,16 +84,16 @@ function printLibrary(){
  $('nav').innerHTML=`<a class="link print-back" href="${bookURL(launchMode)}">Back to game ${I('next')}</a>`;
  const main=document.querySelector('main');
  main.innerHTML=`<section class="shelf">
-  <div><h2>Print &amp; Play</h2><p>Print page 4 at 100% on US Letter and measure the scale bar. Print pages 1–16, your chosen mats from 17–22, then cards on 23–26. For backs, print page 27 four times. Page 28 gives everyone turn and hit cards. Play two practice rounds on page 29. Keep page 30 beside the tracker and page 31 by the market. Cut the tokens from page 32 or use your own coins.</p></div>
+  <div><h2>Print &amp; Play</h2><p>Print page 4 at 100% on US Letter and measure the scale bar. Print pages 1–16, your chosen mats from 17–22, then cards on 23–26. For backs, print page 27 four times. Page 28 gives everyone turn and hit cards. Play two practice rounds on page 29. Keep page 30 beside the tracker and page 31 by the vault. Cut the tokens from page 32 or use your own coins.</p></div>
   <article class="panel featured"><img src="${art.board0}" alt="Sunken Archive sliding board"><div class="stack"><small class="tag">2–4 players · 16 VP</small><h3>Nephalim Gate</h3><p>The 19¼-inch board fits six Letter sheets. Each 2½-inch floor tile carries its riders as it slides. Already have the board? Table aids &amp; practice includes the reference cards, a worked example and the creature tracker, card rulings and cutout tokens.</p>
    <div class="books">${bookLink(0,'Complete game · 32 pages','btn gold')}<a class="btn" href="${bookURL(0)}">Play game ${I('next')}</a></div>
-   <div class="extras">${pdfLink('nephalim-gate-rulebook','Nephalim Gate - Rulebook','Rules &amp; examples <small>6 pages</small>')}${pdfLink('nephalim-gate-tokens','Nephalim Gate - Tokens','Coins &amp; reminders <small>1 page</small>')}${aidsLink()}${boardLink()}${reserveLink()}${posterLink()}${baseLink()}${pawnLink()}${familiarLink()}</div></div></article>
+   <div class="extras">${pdfLink('nephalim-gate-rulebook','Nephalim Gate - Rulebook','Rules &amp; examples <small>6 pages</small>')}${pdfLink('nephalim-gate-tokens','Nephalim Gate - Tokens','Runes &amp; reminders <small>1 page</small>')}${aidsLink()}${boardLink()}${reserveLink()}${posterLink()}${baseLink()}${pawnLink()}${familiarLink()}</div></div></article>
   <article class="panel mat-shelf" id="mats">
    <button class="mat-art" onclick="expandMat()" aria-label="Enlarge selected player mat" aria-haspopup="dialog"><img id="mat-preview" width="1080" height="810" alt=""><span aria-hidden="true">＋</span></button>
    <div class="stack"><small class="tag">Nephalim Gate · Dry erase</small><h3>Player mats</h3>
     <div class="mat-picks" role="group" aria-label="Preview a player mat">${explorers.map((a,i)=>`<button class="mat-pick" style="--hue:${a.color}" onclick="chooseMat(${i})" aria-controls="mat-preview"><img src="${art[a.portrait]}" alt="">${a.name}</button>`).join('')}</div>
     <strong id="mat-name" aria-live="polite"></strong>
-    <p>The full mat trims to 10 × 7½ inches. Laminate it. Slide a coin from 5 toward 0 as you spend actions. Keep resources in colored piles. Turn used cards face down until your next turn. Count every card’s VP.</p>
+    <p>The full mat trims to 10 × 7½ inches. Laminate it. Slide a coin from 5 toward 0 as you spend actions. Keep runes in colored piles and all artifacts face up. Turn used cards sideways until your next turn. Count every card’s VP.</p>
     <div class="books">${matLink()}${compactLink()}</div>
    </div>
   </article>
@@ -116,7 +116,7 @@ function dismiss(){labToken++;dlg.close();schedule()}
 dlg.addEventListener('cancel',e=>{e.preventDefault();dismiss()});dlg.onclick=e=>{if(e.target===dlg){let r=dlg.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dismiss()}};
 $('close').innerHTML=I('close');
 function nav(){ $('nav').innerHTML=btn('guide()',I('book')+'<span>How to play</span>','',false,'How to play')+btn('lab()',I('flask')+'<span>Bot lab</span>','',false,'Bot lab')+`<a class="pdf-link" href="?print${g.mode?'&amp;game='+games[g.mode]:''}" aria-label="Print and Play" title="Print &amp; Play">${downloadIcon}<span>Print &amp; Play</span></a>`+btn('music=!music;nav();save();sound()',I(music?'sound':'mute'),'',false,music?'Mute sound':'Enable sound')+btn('newGame()',I('plus')+'<span>New game</span>','btn',false,'New game');$('nav').children[3].id='audio'}
-function stats(p){return `<div class="flex stats"><span title="Attack">${I('hit')}${atk(p)}</span><span title="Shield">${I('shield')}${p.shield}</span><span title="Resources">${I('gem')}${total(p.r)}</span></div>`}
+function stats(p){return `<div class="flex stats"><span title="Attack">${I('hit')}${atk(p)}</span><span title="Shield">${I('shield')}${p.shield}</span><span title="Runes">${I('gem')}${total(p.r)}</span></div>`}
 function avatar(p){return img(pawnArt(p),'portrait')}
 function who(p){return cfg.seats[p.id]?'Bot':cfg.seats.filter(x=>!x).length===1?'You':'P'+(p.id+1)}
 function heroRow(p){return `<button class="pawnrow ${p.id===g.turn?'active':''}" style="--pc:${pics[p.id]}" onclick="inspect(${p.id})" title="${p.name} • ${who(p)} • ${score(p)} VP">${avatar(p)}<div class="fill"><div class="row"><div class="flex" style="gap:5px"><span class="name">${p.name}</span><span class="tiny">${who(p)}</span></div><span class="score">${score(p)} ${I('trophy')}</span></div>${stats(p)}</div></button>`}
@@ -149,7 +149,7 @@ function summonHelp(p,owned){
  if(pet)return summonNote(p,`At ${coord(pet.at)} · ${pet.hp} HP · ${pet.atk} attack. It chases rivals automatically and ignores you.`);
  if(p.cards.some(callsFamiliar))return summonNote(p,'Use your card in Owned for 2 AP. Choose a highlighted tile. Diagonals count.');
  const available=[25,26,29].filter(id=>!G.owner(g,id)).map(id=>cards[id].name);
- return summonNote(p,available.length?'Buy a summoning card, then pay 2 AP to use it. Available now · '+available.join(', ')+'.':'All three summoning cards are held. You need to steal one or wait for one to return to market.')
+ return summonNote(p,available.length?'Uncover a summoning card, then pay 2 AP to use it. Available now · '+available.join(', ')+'.':'All three summoning cards are held. You need to steal one or wait for one to return to the vault.')
 }
 function cell(i){
  let c=g.grid[i],on=at(i),opts=pickable(i),hot=opts.length,t=tileText(i),tokens=on.slice(0,4).map((p,j)=>{
@@ -185,7 +185,7 @@ function whyAction(k){
  if(k==='build'){
   if(p.spires>=2)return 'Both spires built. Earn the remaining VP from artifacts or hunts.';
   if(gate)return 'Build on a colored tile. Move off D4 first.';
-  if(g.ap<2)return 'Building a spire takes 2 AP. Save your resources for next turn.';
+  if(g.ap<2)return 'Building a spire takes 2 AP. Save your runes for next turn.';
   return 'Build needs one of each color. Missing '+g.set.filter(i=>!p.r[i]).map(i=>suits[i]).join(', ')+'.'
  }
  if(p.ice)return 'Candy Prison prevents attacks and entry hits until your turn ends.';
@@ -202,7 +202,7 @@ function explain(k){
 function gateTiming(){
  if(g.round===g.opt.limit)return 'Final round. Highest VP wins after the last turn. No creature phase.';
  const count=g.ms.filter(m=>m.owner<0).length;
- if(!g.open)return 'After the first purchase, a guardian joins at round end.';
+ if(!g.open)return 'After the first discovery, a guardian joins at round end.';
  if(count===3)return 'All three guardians are here. Creatures act automatically at round end.';
  return 'A guardian joins at D4 at round end. Creatures act automatically.'
 }
@@ -227,9 +227,9 @@ function powerBlock(id,p=cur(g)){
   if(g.ps.some(q=>q!==p&&G.dist(q.at,p.at)<=(id===10?1:2)))return id===17?'No harvest to copy in range':'Already affected · Penalties do not stack';
   return 'Move within '+(id===10?'1 step':'2 steps')+' of a rival'
  }
- if(id===13||id===18)return 'Gather or trade for a resource to copy';
+ if(id===13||id===18)return 'Gather or trade for a rune to copy';
  if(id===14)return 'Move beside a gap · Diagonals count';
- if(id===19)return 'Rivals have no resources to take';
+ if(id===19)return 'Rivals have no runes to take';
  if(id===21)return 'No colored tile has an open edge';
  if(id===22)return 'Find a tile across one empty space in a straight line';
  if(id===23)return 'Move within 2 steps of another tile';
@@ -247,7 +247,7 @@ function powerReminder(id,p){
  if(id===14)return g.extra>=4?'VP only · All 4 copies spent':(4-g.extra)+' shared copies left';
  if([7,12].includes(id)&&(p.ward||has(p,id===7?12:7)))return 'Blocks do not stack';
  if(callsFamiliar(id)&&g.ms.some(m=>m.owner===p.id))return 'One familiar at a time';
- if(cards[id].ap&&g.ap<2+cards[id].ap)return 'Buy now, use on a later turn';
+ if(cards[id].ap&&g.ap<2+cards[id].ap)return 'Uncover now, use on a later turn';
  return ''
 }
 function targeting(){
@@ -276,10 +276,10 @@ function turnReminder(){
  if(g.round===g.opt.limit)return gateTiming();
  if(!choices.length)return whyAction('walk');
  if(g.mode===1&&!g.slide&&filter('slide').length)return 'Your first Slide is free and pays 1 '+suits[c]+'. All riders go with you.';
- if(g.mode===2&&filter('build').length)return 'Build a spire for 2 VP. Spend 2 AP and one resource of each color.';
+ if(g.mode===2&&filter('build').length)return 'Build a spire for 2 VP. Spend 2 AP and one rune of each color.';
  if(c===6)return 'D4 stays fixed. Harvest its edge neighbors. Move off the gate to Gather or Slide.';
- if(g.round===1&&!g.focus)return 'Gather 1 '+suits[c]+' resource here. '+(filter('walk').some(o=>o.target!=null)?'Swords mark a free entry hit.':'Move to any lit tile, even diagonally.');
- if(filter('buy').length)return 'You can buy an artifact for 2 AP. Choose a lit resource to see its cards.';
+ if(g.round===1&&!g.focus)return 'Gather 1 '+suits[c]+' rune here. '+(filter('walk').some(o=>o.target!=null)?'Swords mark a free entry hit.':'Move to any lit tile, even diagonally.');
+ if(filter('buy').length)return 'Uncover an artifact for 2 AP and runes. Pick a lit color.';
  if(g.ap===1)return 'One AP left. End now for +1 shield, or spend it before harvesting.';
  if(filter('use').length)return 'An owned power is ready. Open Artifacts → Owned to use it.';
  if(filter('walk').some(o=>o.target!=null))return 'Swords mark free entry hits. Each rival can be hit once per turn.';
@@ -288,10 +288,10 @@ function turnReminder(){
 function hitPreview(o){
  const t=entity(o.target),p=cur(g),a=atk(p),d=o.k==='use'&&o.id<5?(o.id<3?a+1:a*2):a;
  if(t.id<10){
-  if(t.ward)return t.name+' blocks this hit';
+  if(t.ward)return t.name+' has Block. This hit will use it up.';
   const left=d-t.shield;
   if(left<=0)return t.name+' · Shield '+t.shield+' → '+(t.shield-d);
-  if(total(t.r))return t.name+' · Take '+Math.min(2,left,total(t.r))+' resource'+(Math.min(2,left,total(t.r))===1?'':'s');
+  if(total(t.r))return t.name+' · Take '+Math.min(2,left,total(t.r))+' rune'+(Math.min(2,left,total(t.r))===1?'':'s');
   const card=t.cards.filter(i=>!has(p,i)).sort((a,b)=>cards[a].vp-cards[b].vp||a-b)[0];
   return t.name+' · '+(card!=null?'Take '+cards[card].name:'No loot')
  }
@@ -314,7 +314,7 @@ function preview(i){
  if(o.id===27)return info+' · Remove '+entity(o.target).name+' for 2 Summoning, no VP';
  if(o.id===21||o.k==='slide'){
   const src=o.src??p.at,n=at(src).length;
-  return info+' · '+suits[g.grid[src]]+' · '+n+' rider'+(n===1?'':'s')+(o.cost?'':' · +1 resource')
+  return info+' · '+suits[g.grid[src]]+' · '+n+' rider'+(n===1?'':'s')+(o.cost?'':' · +1 rune')
  }
  if(o.target!=null)return info+' · '+entity(o.target).name+' · '+(o.id===9?'Cannot attack':'Cannot activate cards')+' next turn';
  return info+(o.id===14?' · Copy '+suits[g.grid[p.at]]:' · Place '+companionNames[p.id])
@@ -337,7 +337,7 @@ function actionControl(k,icon,label,click,tip,cls='btn'){
 function stock(p,interactive=false){
  return '<div class="res">'+g.set.map(c=>{
   const tag=interactive?'button':'span',ready=interactive&&human()&&filter('buy').some(o=>cards[o.id].c===c);
-  return `<${tag} class="fig ${ready?'enough':''}" title="${suits[c]} · ${p.r[c]}${interactive?' · Open market':''}" ${interactive?'data-family="'+c+'" onclick="market(Number(this.dataset.family))"':''}><span class="resource-floor">${img('floor'+c)}${img('t'+c)}</span><span class="stock-count">${p.r[c]}</span><small>${suits[c]}</small></${tag}>`
+  return `<${tag} class="fig ${ready?'enough':''}" title="${suits[c]} · ${p.r[c]}${interactive?' · View artifacts':''}" ${interactive?'data-family="'+c+'" onclick="market(Number(this.dataset.family))"':''}><span class="resource-floor">${img('floor'+c)}${img('t'+c)}</span><span class="stock-count">${p.r[c]}</span><small>${suits[c]}</small></${tag}>`
  }).join('')+'</div>'
 }
 function resources(p){return stock(p)}
@@ -346,13 +346,13 @@ function renderRight(p,you){
  const guard=Math.min(g.ap,g.opt.guard??2);
  const title=g.end?'Game over':who(p)==='You'?'Your turn':p.name+'’s turn';
  const side=you?btn('undo()',I('undo')+'Undo','',!historyList.length,'Undo last action'):btn('journal()',I('log'),'link',false,'Event log');
- const trade=cl=>actionControl('trade','trade','Trade','trade()','Trade two matching resources for one other color · 1 AP',cl);
+ const trade=cl=>actionControl('trade','trade','Trade','trade()','Trade two matching runes for one other color · 1 AP',cl);
  const endBtn=you?btn('end()','End turn '+(guard?'<span class="guard-gain">'+I('shield')+'+'+guard+'</span>':'')+I('next'),'btn gold end',false,'End turn · Harvest '+G.report(g,p,h)+' · +'+guard+' shield from unspent AP'):g.end?btn('winner()','Results','btn gold end'):btn('pauseBot()',I(paused?'play':'pause')+(paused?'Resume':'Pause'),'btn gold end');
- const marks=(you&&buys?'<small class="buy-ready">Buy '+buys+'</small>':'')+(you&&ready?'<small class="use-ready">Use '+ready+'</small>':'');
- const fx=[p.ice?'Candy Prison':'',p.mute?'Sonic Key':'',p.ward?'Next hit blocked':''].filter(Boolean);
+ const marks=(you&&buys?'<small class="buy-ready">Uncover '+buys+'</small>':'')+(you&&ready?'<small class="use-ready">Use '+ready+'</small>':'');
+ const fx=[p.ice?'Candy Prison':'',p.mute?'Sonic Key':'',p.ward?'Block · Cancels next hit':''].filter(Boolean);
  const status=fx.length?'<button class="effect-label" onclick="inspect('+p.id+')">'+fx.join(' · ')+'</button>':'';
  $('right').innerHTML=`<div class="row"><h2>${title}</h2>${side}</div><div class="row points">${status||'<span class="tag">AP</span>'}<div class="ap fill" title="${g.ap} AP left">${Array.from({length:5},(_,i)=>'<i class="pip '+(g.ap>i?'on':'')+'"></i>').join('')}</div><b class="accent">${g.ap}/5</b></div>
- <div class="divider mlabel"></div><div class="row mlabel"><span class="tag">Resources</span>${trade('link')}</div>${stock(p,true)}
+ <div class="divider mlabel"></div><div class="row mlabel"><span class="tag">Runes</span>${trade('link')}</div>${stock(p,true)}
  <div class="divider mlabel"></div><div class="row mlabel"><span class="tag">Actions · 1 AP base</span>${btn('guide()',I('info'),'sub',false,'Action costs')}</div>
  <div class="actgrid ${g.mode===2?'city':''}">${actionControl('walk','walk','Move',null,'Walk to a lit tile. Swords add an entry hit.') }${actionControl('slide','slide','Slide',null,'Slide into a gap with all riders.') }${actionControl('hit','hit','Attack',null,'Attack here or across an edge · 1 AP')}${actionControl('focus','focus','Gather',"direct('focus')",'Take one '+suits[g.grid[p.at]]+' here · 1 AP, once a turn')}${g.mode===2?actionControl('build','gate','Build · 2',"direct('build')",'Spend one of each color and 2 AP for 2 VP'):''}</div>
  ${btn('market()',img('a13')+'Artifacts<span class="fill"></span>'+(marks||I('arrow')),'btn market'+(marks?' available':''))}
@@ -362,13 +362,13 @@ function renderRight(p,you){
 function afterAction(o,p,wasOpen){
  if(g.end||o.k==='end')return '';
  if(o.k==='buy'){
-  if(!wasOpen&&g.round<g.opt.limit)return cards[o.id].name+' claimed. First guardian arrives at D4 at round end.';
+  if(!wasOpen&&g.round<g.opt.limit)return cards[o.id].name+' uncovered. First guardian arrives at D4 at round end.';
   if(cards[o.id].ap&&G.options(g).some(x=>x.id===o.id&&x.k==='use'))return cards[o.id].name+' is ready. Open Artifacts → Owned to use it.';
   return cards[o.id].name+' · +'+cards[o.id].vp+' VP. Base shield refreshes next turn.'
  }
  if(o.k==='use'&&callsFamiliar(o.id))return companionNames[p.id]+' is at '+coord(o.to)+'. '+(g.round===g.opt.limit?'No creature phase this round.':'It will chase a rival automatically at round end.');
  if(isHit(o)||o.k==='use')return g.log[0].t;
- if(o.k==='focus')return 'Gathered 1 '+suits[o.c]+' resource. End turn still harvests your tile and its edge neighbors.';
+ if(o.k==='focus')return 'Gathered 1 '+suits[o.c]+' rune. End turn still harvests your tile and its edge neighbors.';
  if(o.k==='slide')return (o.cost?'Everyone on the tile moved.':'Free slide · +1 '+suits[g.grid[p.at]]+'.')+' Check your new harvest before ending.';
  if(o.k==='walk'&&p.at===24)return 'D4 stays fixed. Harvest '+total(harvest(g,p))+' from its edge neighbors. Move off D4 to Gather.';
  return o.k==='walk'?'':g.log[0].t
@@ -421,7 +421,7 @@ function cycleSpeed(){speed=speed===680?250:speed===250?64:680;draw();save()}
 function oneStep(){clearTimeout(loop);if(dlg.open||human()||g.end)return;commit(G.bot(g,cfg.seats[g.turn]-1,moves))}
 function journal(){modal('Event log',`<div class="row"><span class="tag">Round ${g.round} · Seed ${g.original}</span>${btn('bestiary()','Bestiary '+I('arrow'),'link')}</div><div>${g.log.map(x=>'<div class="logentry"><small>R'+x.round+'</small><span style="color:'+(pics[x.k]||'#eff5ef')+'">'+x.t+'</span></div>').join('')}</div>`)}
 function inspect(i){
- const p=g.ps[i];modal(p.name+' · '+who(p),`<div class="row" style="--pc:${pics[i]}">${avatar(p)}<div class="fill">${I('hit')} ${atk(p)} attack &nbsp; ${I('shield')} ${p.shield} shield <br><small>Base attack ${p.power} · Base shield ${p.wall} · ${coord(p.at)}</small></div><h2 class="accent">${score(p)} VP</h2></div>${resources(p)}<div>${p.trophies} VP from hunts${g.mode===2?' · '+p.spires*2+' VP from spires':''} · ${p.cards.length} artifacts</div>${p.ward||p.ice||p.mute?'<p>'+[p.ward?'Next hit blocked':'',p.ice?'Cannot deal damage':'',p.mute?'Sonic Key prevents card activations this turn':''].filter(Boolean).join(' • ')+'</p>':''}${p.cards.map(id=>cardLine(id,'info')).join('')}${btn('bestiary()','Creatures in play '+I('arrow'),'link')}`)
+ const p=g.ps[i];modal(p.name+' · '+who(p),`<div class="row" style="--pc:${pics[i]}">${avatar(p)}<div class="fill">${I('hit')} ${atk(p)} attack &nbsp; ${I('shield')} ${p.shield} shield <br><small>Base attack ${p.power} · Base shield ${p.wall} · ${coord(p.at)}</small></div><h2 class="accent">${score(p)} VP</h2></div>${resources(p)}<div>${p.trophies} VP from hunts${g.mode===2?' · '+p.spires*2+' VP from spires':''} · ${p.cards.length} artifacts</div>${p.ward||p.ice||p.mute?'<p>'+[p.ward?'Block from '+(cards[p.blockSource]?.name||'Shield Bubble or Veil Umbrella')+' cancels the next hit before your next turn.':'',p.ice?'Cannot deal damage':'',p.mute?'Sonic Key prevents card activations this turn':''].filter(Boolean).join(' • ')+'</p>':''}${p.cards.map(id=>cardLine(id,'info')).join('')}${btn('bestiary()','Creatures in play '+I('arrow'),'link')}`)
 }
 function chasePreview(m){
  if(g.end)return 'The game is over.';
@@ -451,14 +451,14 @@ function bestiary(){
  const plan=g.ms.length&&!g.end&&g.round<g.opt.limit?'Creatures already on the board act once each, newest first. The previews use current positions and scores. Earlier hits can change a target.':'';
  modal('Gate watch',`<p>${arrival}${plan}</p>${introducing?`<div class="notice flex">${img('p'+(next.level+3),'portrait')}<div class="fill"><strong>If the round ended now</strong><br>${next.name} · Speed ${next.speed} · ${next.atk} attack<br>${chasePreview({...next,at:24,owner:-1})}</div></div>`:''}${g.ms.length?'<div class="tag">On the board now</div>':''}${g.ms.map(creature).join('')}${btn('guide(2)','Guardian and familiar rules','btn')}${btn('journal()','Event log','link')}<div class="tag">Guardian cards</div>${beasts.map(m=>`<div class="flex">${img('p'+(m.level+3),'portrait')}<div><strong>${m.level} · ${m.name}</strong> · ${m.hp} HP · ${m.speed} steps · ${m.atk} attack · ${m.vp} VP<p class="sub">${m.text}</p></div></div>`).join('')}`)
 }
-function trade(){let t=filter('trade');modal('Trade resources',`<p>Once per turn, spend 1 AP and two matching resources for one of a different color.</p>${resources(cur(g))}<div class="two">${t.map(o=>btn('execute('+moves.indexOf(o)+')',fig(o.src,2)+I('next')+fig(o.c,1),'btn')).join('')}</div>`)}
+function trade(){let t=filter('trade');modal('Trade runes',`<p>Once per turn, spend 1 AP and two matching runes for one of a different color.</p>${resources(cur(g))}<div class="two">${t.map(o=>btn('execute('+moves.indexOf(o)+')',fig(o.src,2)+I('next')+fig(o.c,1),'btn')).join('')}</div>`)}
 function winner(){let w=g.winners,top=g.ps[w[0]];modal(w.length===1?top.name+' wins!':'Shared victory',`<div class="mid" style="--pc:${pics[top.id]}">${w.map(i=>avatar(g.ps[i])).join('')}<h2 class="accent">${score(top)} VP</h2></div><p class="mid">${modes[g.mode].name} · Round ${g.round}${g.end==='limit'?' · Round limit':''}</p><div>${[...g.ps].sort((a,b)=>score(b)-score(a)).map(p=>`<div class="row logentry"><strong style="color:${pics[p.id]}">${p.name}</strong><small>${score(p)-p.trophies-2*p.spires} artifacts · ${p.trophies} hunts${g.mode===2?' · '+2*p.spires+' spires':''}</small><b>${score(p)}</b></div>`).join('')}</div><div class="two">${btn('newGame()','New game','btn')}${btn('rematch()','Rematch','btn gold')}</div>${btn('journal()','Review game log','link')}`)}
 function freshSeed(){return crypto.getRandomValues(new Uint32Array(1))[0]}
 function rematch(){dismiss();start({...cfg,seed:freshSeed()})}
 function cardLine(id,type){
  const a=cards[id],p=cur(g),holder=G.owner(g,id),owned=holder===p,use=type==='use',info=type==='info',pos=moves.findIndex(o=>o.id===id&&o.k===(use?'use':'buy'));
  const enabled=human()&&!info&&pos>=0,price=G.price(g,id),missing=price-p.r[a.c],cost=a.ap?a.ap+' AP to use':'Passive';
- let status=cost,note='';
+ let status=cost,note=info&&holder===p&&g.used.includes(id)?'Used this turn · Still scores VP':'';
  if(use){
   status=powerBlock(id)||((callsFamiliar(id)?'Summon':'Use')+' · '+a.ap+' AP');
   if(id===14&&g.extra<4)note=(4-g.extra)+' shared copies left';
@@ -466,8 +466,8 @@ function cardLine(id,type){
   if(owned)status='Owned · '+(powerBlock(id)||'Ready in Owned');
   else if(holder)status='<span class="sold" style="--owner:'+pics[holder.id]+'">Held by '+holder.name+'</span>';
   else{
-   status=price+' '+suits[a.c]+' · '+cost;
-   note=missing>0?'Need '+missing+' more '+suits[a.c]:g.ap<2?'Buy needs 2 AP · '+g.ap+' left':powerReminder(id,p)
+   status=price+' '+suits[a.c]+' runes · '+cost;
+   note=missing>0?'Need '+missing+' more '+suits[a.c]:g.ap<2?'Uncover needs 2 AP · '+g.ap+' left':powerReminder(id,p)
   }
  }
  return `<button class="btn option ${!info&&!use&&holder&&!owned?'claimed':''}" data-card="${id}" style="opacity:1;${enabled?'border-color:#a68955':'cursor:default;background:#03121a55'}" ${enabled?'onclick="'+(use?'activate('+id+')':'buy('+pos+')')+'"':'disabled'}>${img('a'+id)}<div class="fill"><div class="row"><span style="color:${colors[a.c]}">${a.name}</span><span class="accent" style="white-space:nowrap">${a.vp} VP</span></div><small>${a.text}</small><small style="color:${enabled?'#f6d38c':'#c3d0d2'};font-weight:650">${status}${enabled?' ›':''}</small>${note?'<small class="needed">'+note+'</small>':''}</div></button>`
@@ -477,23 +477,22 @@ function market(c){
  c??=ready?-1:buy.length?cards[buy[0].id].c:p.cards.length?-1:g.set[0];marketColor=c;
  const ids=c===-1?p.cards:cards.filter(a=>a.c===c).map(a=>a.id);
  const owned=c===-1,stock=ids.filter(i=>!G.owner(g,i)).length;
- const note=owned?(p.mute?'Sonic Key blocks activations until turn end. Passives still work.':p.cards.length?'Use each active card once per turn, including the turn you buy it. Passives work automatically.':'No artifacts yet. Choose a color above to see what you can buy.'):'Buy an available level to gain two permanent upgrades, up to 3 attack and 5 base shield.';
- modal('Artifacts',`<div class="row"><div class="tag">${p.name} · ${g.ap} AP</div><small>One copy per artifact · Buy for 2 AP + its price</small></div><div class="tabs">${btn('market(-1)','Owned ('+p.cards.length+')'+(ready?' · '+ready+' ready':''),'btn '+(owned?'selected':''))}${g.set.map(i=>btn('market('+i+')',img('t'+i)+suits[i]+' · '+p.r[i],'btn '+(i===c?'selected ':'')+(buy.some(b=>cards[b.id].c===i)?'afford':''))).join('')}</div>${owned?'':`<div class="market-stock">${stock?stock+' of 5 available · Buying removes the card from the market.':'All five taken. Try another family or trade this color.'}</div>`}${c===5||owned&&ids.some(id=>cards[id].c===5)?summonHelp(p,owned&&ids.some(callsFamiliar)):''}<div class="cardlist">${ids.map(id=>cardLine(id,owned?'use':'buy')).join('')}</div><p>${note}</p>${btn('dismiss()','Return to board','btn')}`,true)
+ const note=owned?(p.mute?'Sonic Key blocks activations until turn end. Passives still work.':p.cards.length?'Used cards stay face up. Turn them sideways until your next turn. Passives work automatically.':'No artifacts yet. Choose a color to see which seals you can break.'):'You can uncover any available artifact, in any order. Only the explorer holding the card can use it and score its VP.';
+ modal('Artifacts',`<div class="row"><div class="tag">${p.name} · ${g.ap} AP</div><small>One copy per artifact · Uncover for 2 AP + matching runes</small></div><div class="tabs">${btn('market(-1)','Owned ('+p.cards.length+')'+(ready?' · '+ready+' ready':''),'btn '+(owned?'selected':''))}${g.set.map(i=>btn('market('+i+')',img('t'+i)+suits[i]+' · '+p.r[i],'btn '+(i===c?'selected ':'')+(buy.some(b=>cards[b.id].c===i)?'afford':''))).join('')}</div>${owned?'':`<div class="market-stock">${stock?stock+' of 5 available · Each seal you break gives you 1 point per VP to raise Attack or Base Shield.':'All five taken. Try another family or trade this color.'}</div>`}${c===5||owned&&ids.some(id=>cards[id].c===5)?summonHelp(p,owned&&ids.some(callsFamiliar)):''}<div class="cardlist">${ids.map(id=>cardLine(id,owned?'use':'buy')).join('')}</div><p>${note}</p>${btn('dismiss()','Return to board','btn')}`,true)
 }
 function buy(i){
- const a=cards[moves[i].id],p=cur(g),seen=new Set(),arr=[];
- const maxed=p.power>=3&&p.wall>=5;
- for(let d of [1,2,0]){
-  let u=Math.min(3-p.power,d),v=Math.min(5-p.wall,2-u);
-  if(seen.has(u+':'+v))continue;seen.add(u+':'+v);
-  const label=maxed?'Confirm purchase · +'+a.vp+' VP':I('hit')+' '+(p.power+u)+' attack '+I('shield')+' '+(p.wall+v)+' base shield '+I('arrow');
-  arr.push(btn('execute('+i+','+d+')',label,'btn '+(arr.length?'':'gold')))
- }
- const wins=score(p)+a.vp>=G.goal(g);
- const extra=wins?'':powerReminder(a.id,p);
- const timing=wins?'This purchase wins the game immediately.':(!g.open&&g.round<g.opt.limit?'The first purchase wakes the gate. A guardian appears at D4 and acts at round end. ':'')+(extra?extra+'.':'');
- const choice=maxed?'Base stats are at their limits. You still gain the card and its VP.':'Choose your new base stats. Attack changes now. Shield refreshes next turn. Extra upgrades expire at the caps.';
- modal('Buy '+a.name,`${cardLine(a.id,'info')}<p>Spend <strong>${G.price(g,a.id)} ${suits[a.c]} and 2 AP</strong>. ${choice}</p>${timing?'<p class="notice">'+timing+'</p>':''}${arr.join('')}${btn('market(marketColor)','Back to market','link')}`)
+ const a=cards[moves[i].id],p=cur(g),splits=G.advances(g,p,a.id);
+ const budget=splits[0].attack+splits[0].shield;
+ const wins=score(p)+a.vp>=G.goal(g),extra=wins?'':powerReminder(a.id,p);
+ const timing=wins?'This discovery wins the game immediately.':(!g.open&&g.round<g.opt.limit?'The seal breaks and the gate wakes. A guardian arrives at D4 at round end. ':'')+(extra?extra+'.':'');
+ const notice=!budget?'Both stats are at their limits. You still score the full VP.':(budget<a.vp?'Only '+budget+' more '+(budget===1?'point fits':'points fit')+'. You keep all '+a.vp+' VP. ':'')+'Attack changes now. Your shield refills to its new base next turn.';
+ const point=a.vp===1?'point':'points';
+ const options=splits.map(({attack,shield},j)=>{
+  const gains=(attack?'+'+attack+' Attack':'')+(attack&&shield?' &nbsp;·&nbsp; ':'')+(shield?'+'+shield+' Base Shield':'');
+  const results='Attack '+p.power+' → '+(p.power+attack)+' &nbsp; · &nbsp; Base Shield '+p.wall+' → '+(p.wall+shield);
+  return btn('execute('+i+','+attack+')',budget?'<span>'+gains+'<small style="display:block;font-weight:500;color:inherit">'+results+'</small></span>':'Uncover · +'+a.vp+' VP','btn '+(j?'':'gold'))
+ }).join('');
+ modal('Uncover '+a.name,cardLine(a.id,'info')+'<p>Break the seal with <strong>2 AP and '+G.price(g,a.id)+' '+suits[a.c]+' runes</strong>. Keep the card face up. The seal leaves its mark on you. Even if the card changes hands, you keep your stat increases.</p><div><h3>Level up · '+a.vp+' VP = '+a.vp+' '+point+'</h3><p>'+(budget?'Split the points between Attack (max '+g.opt.cap+') and Base Shield (max '+(g.opt.cap+2)+'). ':'')+notice+'</p></div>'+options+(timing?'<p class="notice">'+timing+'</p>':'')+btn('market(marketColor)','Back to artifacts','link'))
 }
 function activate(id){
  let arr=filter('use').filter(o=>o.id===id);
@@ -523,7 +522,7 @@ function floorDraft(d){
  return `<section class="floor-draft"><div class="row"><span class="tag">Floor colors</span><small>4 tiles per color</small></div>
  <div class="group-tiles n${d.n}">${group}</div>
  ${extra?'<div class="group-extras">'+extra+'</div>':''}
- <p class="sub">${d.n===4?'Each pawn adds its color.':d.n===3?'Each pawn adds its color. Choose the fourth together.':'Each pawn adds its color. Each player picks one more.'} ${d.mode===0?'Each player starts with one matching resource. ':''}${d.set.includes(5)?'Violet adds three unique cards that can summon familiars.':'Include violet to summon familiars.'}</p></section>`
+ <p class="sub">${d.n===4?'Each pawn adds its color.':d.n===3?'Each pawn adds its color. Choose the fourth together.':'Each pawn adds its color. Each player picks one more.'} ${d.mode===0?'Each player starts with one matching rune. ':''}${d.set.includes(5)?'Violet adds three unique cards that can summon familiars.':'Include violet to summon familiars.'}</p></section>`
 }
 function pairImages(k){
  return `<span class="pair-pics">${img(explorers[k].portrait)}${img('f'+k)}</span>`
@@ -566,20 +565,20 @@ function setup(open=false){
 function fillSeats(t){draft.seats=draft.seats.map((_,i)=>t===0?0:t===1?i+1:i===0?0:i+1);setup()}
 function launch(){dismiss();start(draft)}
 const rules=[
- ['Take a turn',`<h3>Choose your pawn</h3><p>In New game, select Change beside any explorer. Each color has its own familiar. ${launchMode===0?'In new 16 VP games you start with one resource of your pawn’s color. Players can spend any active color.':''} Each pawn adds four matching floor tiles. With four players the pawns set all four colors. With three, choose one unused color together. With two, each player adds a different unused color. All four colors are shared. To summon a familiar, include violet by choosing Lyra or adding violet as an extra color.</p>${pawnLink()}<h3>Collect artifacts and hunt guardians</h3><p>Reach the victory point goal first. Count artifact levels and trophy points${launchMode===2?', plus 2 VP per spire':''}. At the end of round 18, highest score wins and ties share victory.</p>
+ ['Take a turn',`<h3>Choose your pawn</h3><p>In New game, select Change beside any explorer. Each color has its own familiar. ${launchMode===0?'In new 16 VP games you start with one rune of your pawn’s color. Players can spend any active color.':''} Each pawn adds four matching floor tiles. With four players the pawns set all four colors. With three, choose one unused color together. With two, each player adds a different unused color. All four colors are shared. To summon a familiar, include violet by choosing Lyra or adding violet as an extra color.</p>${pawnLink()}<h3>Uncover artifacts and hunt guardians</h3><p>Reach the victory point goal first. Count VP on your artifacts and trophies${launchMode===2?', plus 2 VP per spire':''}. At the end of round 18, highest score wins and ties share victory.</p>
  <h3>Spend up to 5 action points</h3><p><strong>Move · 1 AP.</strong> Step onto any touching tile, even diagonally. Crossed swords mark a free hit on entry. If several enemies share a tile, choose one. If all eight spaces around D4 are empty, a player on D4 can Move to any nearest colored tile. Count steps across gaps, including diagonals.</p>
- <p><strong>Slide · ${launchMode===1?'First free, then 1 AP':'1 AP'}.</strong> Follow an arrow into an empty space one edge away. The tile and its riders move together. The stone well is the fixed gate at D4. To see a crowd, tap the + count or press Shift+Enter on the tile. Read columns A–G and rows 1–7 along the edges.${launchMode===1?' Gain one matching resource on the first slide of each turn.':''}</p>
- <p><strong>Gather · 1 AP.</strong> Take one resource matching your current colored tile, once a turn. <strong>Trade · 1 AP.</strong> Once per turn, give the bank two tokens of one color for one token of a different active color.</p>
- <p><strong>Attack · 1 AP.</strong> Hit on your tile or one edge away. <strong>Artifacts · 2 AP to buy.</strong> Pay the listed resources. Use owned powers for their printed AP cost.</p>
- <h3>End turn to harvest</h3><p>Take one matching token per colored tile under you or sharing an edge. Ignore gaps, diagonals and the gate. Two red tiles pay two red tokens. Gather is separate. Check the preview before ending. Each unspent AP adds one shield, up to two, until your next turn. Even at 0 AP, a free action is still available if marked FREE. Everyone plays once counterclockwise, then creatures act. The lowest score starts the next round, with random ties.</p>`],
- ['Market and combat',`<h3>Choose a family in Artifacts</h3><p>Spend 3, 4, 5, 6 or 8 matching resources to buy a level 1, 2, 3, 4 or 5 artifact. Go straight to any level. Each artifact has one copy for the entire table. The buyer takes it. The market shows who holds it. Only the owner can use it and score its VP. Add two permanent points to base attack or shield in any combination, capped at 3 and 5 respectively. Attack applies now, shield at your next refresh.</p><p>Use active cards once per turn, even on the purchase turn. Passives are automatic. Range counts steps including diagonals across gaps. Use Cancel or Escape to stop targeting without spending AP. Tap a dim action to see why it is blocked. Select a resource to see its market. Undo or Z rewinds one action before you end your turn.</p><h3>When a hit lands</h3><p>Shield refreshes to base plus passive bonuses at the start of your turn. Shield Bubble and Veil Umbrella cancel one entire hit from any source, then expire. An unused Block expires when your next turn begins. You can have only one Block. Candy Prison prevents a rival from dealing hits, even on entry. Sonic Key prevents active card use. Both end after the affected player’s next turn. You cannot repeat a pending penalty or copy an empty harvest. An Attack resource pays for cards. Damage uses the attack stat. Shield absorbs damage first. Excess takes up to two resources, one per point from the largest stock each time. Break ties in the family order Attack, Defense, Magic, Scavenge, Movement, Summoning. If the target was empty before the hit, excess takes their lowest-level artifact. Break ties in the same order. A stolen card moves with its VP to the attacker. Theft grants no stat upgrade. A creature discards stolen resources and returns a stolen artifact to market. The previous owner keeps base upgrades.</p><p>Each rival can be hit only once on your turn, including entry hits. You can still share a tile. Creature targets have no hit limit. Nobody is eliminated.</p>`],
+ <p><strong>Slide · ${launchMode===1?'First free, then 1 AP':'1 AP'}.</strong> Follow an arrow into an empty space one edge away. The tile and its riders move together. The stone well is the fixed gate at D4. To see a crowd, tap the + count or press Shift+Enter on the tile. Read columns A–G and rows 1–7 along the edges.${launchMode===1?' Gain one matching rune on the first slide of each turn.':''}</p>
+ <p><strong>Gather · 1 AP.</strong> Take one rune matching your current colored tile, once a turn. <strong>Trade · 1 AP.</strong> Once per turn, give the bank two runes of one color for one rune of a different active color.</p>
+ <p><strong>Attack · 1 AP.</strong> Hit on your tile or one edge away. <strong>Uncover · 2 AP.</strong> Spend matching runes to break the artifact’s seal. Split 1 point per VP on it between Attack and Base Shield. Use owned powers for their printed AP cost.</p>
+ <h3>End turn to harvest</h3><p>Take one matching rune per colored tile under you or sharing an edge. Ignore gaps, diagonals and the gate. Two red tiles pay two red runes. Gather is separate. Check the preview before ending. Each unspent AP adds one shield, up to two, until your next turn. Even at 0 AP, a free action is still available if marked FREE. Everyone plays once counterclockwise, then creatures act. The lowest score starts the next round, with random ties.</p>`],
+ ['Artifacts and combat',`<h3>Break the seal</h3><p>Gather runes from the floor to unlock the vault’s artifacts. Open Artifacts and choose a color. Spend 2 AP plus 3, 4, 5, 6 or 8 matching runes to uncover a 1, 2, 3, 4 or 5 VP artifact. Choose any available card. There is one copy of each. Whoever holds it scores its VP.</p><h3>Level up</h3><p>Each artifact leaves a permanent mark on the explorer who uncovers it. Gain one point for each VP printed on the card. Split those points between Attack (max 3) and Base Shield (max 5). Excess points expire. Attack rises immediately. Your shield refills at the start of your next turn. Stealing a card moves its VP but grants no levels.</p><p><strong>Example</strong> · Uncover Shield Bubble for 2 AP and 5 blue runes. Its 3 VP could give you +1 Attack and +2 Base Shield. The card is still worth 3 VP. Spend another 2 AP to gain Block.</p><p>Keep all cards face up. Pay a card’s AP cost to use it once per turn, even the turn you gain it. Turn it sideways until your next turn. Passives stay upright and work automatically. The browser marks used cards for you. Range counts steps including diagonals across gaps. Cancel or Escape stops targeting. Undo or Z rewinds one action before you end your turn.</p><h3>When a hit lands</h3><p>Shield refreshes to base plus passive bonuses at the start of your turn. Activate Shield Bubble (2 AP) or Veil Umbrella (1 AP) to gain Block. It cancels the next hit from any source and is then removed. An unused Block expires when your next turn begins. You can have only one Block. Candy Prison prevents a rival from dealing hits, even on entry. Sonic Key prevents active card use. Both end after the affected player’s next turn. You cannot repeat a pending penalty or copy an empty harvest. An Attack rune helps uncover red artifacts. Damage uses the attack stat. Shield absorbs damage first. Excess takes up to two runes, one per point from the largest pile each time. Break ties in the family order Attack, Defense, Magic, Scavenge, Movement, Summoning. If the target was empty before the hit, excess takes their lowest-level artifact. Break ties in the same order. A stolen card moves with its VP to the attacker. Theft grants no stat upgrade. A creature discards stolen runes and returns a stolen artifact to the vault. The previous owner keeps base upgrades.</p><p>Each rival can be hit only once on your turn, including entry hits. You can still share a tile. Creature targets have no hit limit. Nobody is eliminated.</p>`],
  ['Creatures',`<h3>Who moves the pieces?</h3><p>The browser runs this step automatically after everyone has taken a turn. At the table the last player moves every creature, following the same rules. Nobody spends AP or picks a target. Skip this phase after round 18.</p>
- <h3>When does a guardian arrive?</h3><p>The first purchase wakes the gate. From then on, add one guardian at D4 at round end if fewer than three are in play. It acts first, followed by all other creatures from newest to oldest. The first four arrivals are levels 1 through 4. All later guardians are level 5. Each guardian gets a random reward color from the four in play.</p>
- <h3>Summon a familiar</h3><p>With violet in play, buy Call of Dust, Twin Moths or Violet Wyrm for 2 AP plus the violet cost. Select <strong>Summon now</strong> or use the card from <strong>Artifacts → Owned</strong> later. Pay another 2 AP. Choose a touching tile, even diagonally. The card sets HP and attack. Your familiar waits for round end.</p>
+ <h3>When does a guardian arrive?</h3><p>The first uncovered artifact wakes the gate. From then on, add one guardian at D4 at round end if fewer than three are in play. It acts first, followed by all other creatures from newest to oldest. The first four arrivals are levels 1 through 4. All later guardians are level 5. Each guardian gets a random reward color from the four in play.</p>
+ <h3>Summon a familiar</h3><p>With violet in play, uncover Call of Dust, Twin Moths or Violet Wyrm for 2 AP plus the violet cost. Select <strong>Summon now</strong> or use the card from <strong>Artifacts → Owned</strong> later. Pay another 2 AP. Choose a touching tile, even diagonally. The card sets HP and attack. Your familiar waits for round end.</p>
  <p>Each player may have one familiar. It stays yours if you lose the card. It never counts toward the guardian limit. Wolf Pack gives it an extra turn immediately. Desummon can remove it. After it leaves, use a summoning card to call it again.</p>
  <h3>Who gets hit?</h3><p>A guardian chases the nearest player. A familiar ignores its owner and chases the nearest rival. Count only paths along connected tiles. Equal distance goes to the most VP, then a random draw. Follow the shortest path up to speed. Familiars take up to 2 steps. Travel by edges. Levels 3 and 5 also take diagonals. Without a path, stay put.</p>
- <p>Stop on the target’s tile and hit once, even when starting there. If a level 4 or 5 guardian did not hit, it hits a random player on a touching tile if possible, even diagonally. Block cancels one hit. Otherwise the player loses shield first, then discards up to two resources, one per excess damage. A player with no resources before the hit returns their lowest VP artifact to the market if damage gets through. The familiar’s owner gains nothing.</p>
- <h3>Why fight a creature?</h3><p>The Bronze Golem gains 1 armor when it acts. The next hit against it deals 1 less damage and clears the armor. Earn one resource of the creature’s color for every HP you remove. The final hit earns the guardian’s trophy VP. You cannot hit your own familiar. Rivals can hit it for violet resources and 0 VP.</p>
+ <p>Stop on the target’s tile and hit once, even when starting there. If a level 4 or 5 guardian did not hit, it hits a random player on a touching tile if possible, even diagonally. Block cancels one hit. Otherwise the player loses shield first, then discards up to two runes, one per excess damage. A player with no runes before the hit returns their lowest VP artifact to the vault if damage gets through. The familiar’s owner gains nothing.</p>
+ <h3>Why fight a creature?</h3><p>The Bronze Golem gains 1 armor when it acts. The next hit against it deals 1 less damage and clears the armor. Earn one rune of the creature’s color for every HP you remove. The final hit earns the guardian’s trophy VP. You cannot hit your own familiar. Rivals can hit it for violet runes and 0 VP.</p>
  <p><strong>Example.</strong> Lyra’s dragon and a new guardian share D4. Torren and Lyra are each one step away. Lyra leads in VP, so the guardian attacks her. Her dragon ignores her and attacks Torren.</p>${aidsLink()}${familiarLink()}`]
 
 ];
@@ -592,7 +591,7 @@ function lab(){
  modal('Bot lab',`<p>Run fast matches with the same game engine. Your current game stays paused. Results show win rates by starting seat.</p>
  <div class="two"><label>Board<select id="lmode">${opts(['Current setup','Standard setup'],0)}</select></label><label>Seats<select id="ln">${opts([2,3,4],g.n-2)}</select></label><label>Bot strategies<select id="lst">${opts(['All balanced','Rotate mixed styles','All hunters','All collectors','All raiders'],0)}</select></label><label>Games<select id="lcount">${opts([50,200,500,1200],1)}</select></label><label>Initiative<select id="lorder">${opts(['Lowest VP first','Fixed first seat','Pass clockwise'],0)}</select></label><label>First seed<input type="number" id="lseed" value="714625"></label></div>
  ${btn('runLab()','Simulate games '+I('play'),'btn gold')}<div id="live"></div>
- <details><summary>Earlier balance tests · ${modes[g.mode].name}</summary><div class="stack">${g.mode===0?'<p>These archived results used 12 VP and no starting resources. Current games use 16 VP and one matching resource.</p>'+outcome(results[2].r,'Fixed order & color positions')+'<p>The first seat won 57.3% of games with fixed starts and fixed color positions. We kept the first-to-goal finish and gave the lowest scorer the next start, randomizing tied starts and family placement.</p>':''}${[9,10,11].map(i=>outcome(results[i+g.mode*3].r,results[i+g.mode*3].title)).join('')}<p>${g.mode===0?'The one-copy market is active. Allowing repeat attacks raised raids from 8.7 to 20.7 per game. ':''}We limited hits to one per rival each turn. Attacks on creatures remain unrestricted. Heuristic bots test incentives and cannot establish human balance.</p></div></details>${btn('newGame()','Set up a live bot game','link')}`,true)
+ <details><summary>Earlier balance tests · ${modes[g.mode].name}</summary><div class="stack">${g.mode===0?'<p>These earlier tests used 12 VP, no starting runes and fixed upgrades. Current games use 16 VP and one matching rune.</p>'+outcome(results[2].r,'Fixed order & color positions')+'<p>The first seat won 57.3% of games with fixed starts and fixed color positions. We kept the first-to-goal finish and gave the lowest scorer the next start, randomizing tied starts and family placement.</p>':''}${[9,10,11].map(i=>outcome(results[i+g.mode*3].r,results[i+g.mode*3].title)).join('')}<p>${g.mode===0?'There is one copy of each artifact. Allowing repeat attacks raised raids from 8.7 to 20.7 per game. ':''}We limited hits to one per rival each turn. Attacks on creatures remain unrestricted. Heuristic bots test incentives and cannot establish human balance.</p></div></details>${btn('newGame()','Set up a live bot game','link')}`,true)
 }
 async function runLab(){
  let token=++labToken,mode=+$('lmode').value,n=+$('ln').value+2,count=[50,200,500,1200][+$('lcount').value],s=+$('lst').value;
@@ -621,12 +620,12 @@ else {
   music=restore.music;speed=restore.speed;
   start({...restore.cfg,seed:older.original});
   if(!human()){paused=true;draw()}
-  modal('The market has changed',`<p>Each artifact now has a single owner. The old game had multiple copies of ${labels.join(', ')}. It remains saved separately.</p><p>A fresh game is ready with the same players and opening setup.</p><div class="tag">Previous scores · Round ${older.round}</div><p>${older.ps.map(p=>p.name+' '+score(p)+' VP').join(' · ')}</p>${btn('dismiss()','Continue','btn gold')}${btn('newGame()','Change setup','btn')}`)
+  modal('The vault has changed',`<p>Each artifact now has a single owner. The old game had multiple copies of ${labels.join(', ')}. It remains saved separately.</p><p>A fresh game is ready with the same players and opening setup.</p><div class="tag">Previous scores · Round ${older.round}</div><p>${older.ps.map(p=>p.name+' '+score(p)+' VP').join(' · ')}</p>${btn('dismiss()','Continue','btn gold')}${btn('newGame()','Change setup','btn')}`)
  }else if(restore){
   ({g,cfg,music,speed,historyList}=restore);cfg=assignRoster(cfg);
   if(!Array.isArray(historyList)||historyList.some(h=>!G.uniqueCards(h)))historyList=[];
   // A saved position keeps its board. A later new game or rematch uses the pawn rule.
   paused=!human();draw();if(g.end)winner();
-  else if(g.mode===0&&G.goal(g)===12)modal('Continue your previous game?',`<p>Your saved match still ends at 12 VP. New games now end at 16 VP and give every player 1 resource matching their pawn.</p>${btn('dismiss()','Continue to 12 VP','btn')}${btn('newGame()','Set up a 16 VP game','btn gold')}`)
+  else if(g.mode===0&&G.goal(g)===12)modal('Continue your previous game?',`<p>Your saved match still ends at 12 VP. New games now end at 16 VP and give every player 1 rune matching their pawn.</p>${btn('dismiss()','Continue to 12 VP','btn')}${btn('newGame()','Set up a 16 VP game','btn gold')}`)
  }else start({n:4,mode:launchMode,seed:20004,seats:[0,1,2,3],set:modes[launchMode].set});
 }
