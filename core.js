@@ -57,7 +57,9 @@ const beasts=[
  ['Bronze Golem',4,2,3,1,'Set its armor to 1 each time it acts. Remove the armor on the next hit to absorb 1 damage.'],
  ['Void Horror',5,3,3,2,'It can chase players diagonally as well as across edges. It hits once on its target’s tile.'],
  ['Ash Daemon',6,3,4,2,'It moves by edges. If no player shares its tile, it hits a random player on a touching tile.'],
- ['The Fallen',7,4,4,3,'It can move diagonally. If no player shares its tile, it hits a random player on a touching tile.']
+ ['The Fallen',7,4,4,3,'It can move diagonally. If no player shares its tile, it hits a random player on a touching tile.'],
+ ['Tide Hydra',8,4,5,3,'It can move diagonally. If no player shares its tile, it bites a random player on a touching tile.'],
+ ['Eclipse King',9,5,6,4,'It can move diagonally. If no player shares its tile, it hits a random player on a touching tile.']
 ].map(([name,hp,speed,atk,vp,text],i)=>({name,hp,speed,atk,vp,text,level:i+1}));
 const high=[4,5,6,7,10],low=[3,4,5,6,8],std={price:low,cap:3,order:'last',mixColors:true,finish:'instant',pvp:1,limit:18};
 const pos=[9,10,11,15,17,19,22,23,24,25,26,29,31,33,37,38,39],layout=[0,1,2,1,0,3,3,2,-1,3,2,2,1,0,3,0,1];
@@ -89,7 +91,7 @@ function create({mode=0,starter=0,length,value,seconds=0,seats,n=4,set=modes[mod
  if(roster)set=floorChoice({mode,n,roster,extra,set}).set;
  const format=mode===0?(Object.hasOwn(lengths,length)?length:'vp'):null;
  const amount=format?(Number.isSafeInteger(value)&&value>0?value:lengths[format].value):null;
- const g={mode,n,length:format,manual:seats?.map(s=>s===0),value:amount,seconds,goal:format?(format==='vp'?amount:null):modes[mode].goal,set:[...set],seed:seed>>>0,original:seed>>>0,opt:{...std,...opt},round:1,turn:0,first:0,step:0,ps:[],ms:[],wave:0,lastId:9,grid:Array(49).fill(-1),log:record?[]:null,open:false,end:false,winners:[],extra:0,metrics:{buys:0,kills:0,raids:0,stolen:0,uses:0,slides:0,hits:0}};
+ const g={mode,n,length:format,manual:seats?.map(s=>s===0),value:amount,seconds,goal:format?(format==='vp'?amount:null):modes[mode].goal,set:[...set],seed:seed>>>0,original:seed>>>0,opt:{...std,...opt},round:1,turn:0,first:0,step:0,ps:[],ms:[],hasDeepGuardians:true,wave:0,lastId:9,grid:Array(49).fill(-1),log:record?[]:null,open:false,end:false,winners:[],extra:0,metrics:{buys:0,kills:0,raids:0,stolen:0,uses:0,slides:0,hits:0}};
  if(format)g.opt.limit=format==='rounds'?amount:opt.limit??null;
  if(format==='time')g.deadline=Date.now()+amount*60000;
  let legend=[...set];if(g.opt.mixColors)for(let i=3;i>0;i--){let j=Math.floor(rand(g)*(i+1));[legend[i],legend[j]]=[legend[j],legend[i]]}const seq=layout.map(c=>c<0?6:legend[c]);
@@ -170,7 +172,7 @@ function spawn(g,l,at=gateAt(g),owner=-1,hp=0,attack=0){
 // Describe legal targets without consuming a random draw. Gate watch uses
 // this same search to explain each creature's current route.
 function pursuit(g,m){
- const links=m.level===3||m.level===5?touch:near,queue=[m.at],length={ [m.at]:0 },prev={};
+ const links=m.level===3||m.level>=5?touch:near,queue=[m.at],length={ [m.at]:0 },prev={};
  for(let i=0;i<queue.length;i++){let a=queue[i];for(let b of links[a])if(g.grid[b]>=0&&length[b]===undefined){length[b]=length[a]+1;prev[b]=a;queue.push(b)}}
  let pool=g.ps.filter(p=>p.id!==m.owner&&length[p.at]!==undefined);
  const d=Math.min(...pool.map(p=>length[p.at]));
@@ -194,9 +196,31 @@ function stalk(g,m){
  }else if(g.log)log(g,m.name+' stayed '+locationOf(g,m.at)+'. No path to '+(m.owner<0?'a player.':'a rival.'));
  if(m.level>=4){let nearby=g.ps.filter(p=>dist(p.at,m.at)<=1);if(nearby.length)damage(g,null,pick(g,nearby),m.atk,m.name)}
 }
+// Read-only. The tracker records the highest arrival, even after a defeat or Desummon.
+function gatePlan(g){
+ const active=g.ms.filter(m=>m.owner<0);
+ if(!g.open)return {};
+ if(g.wave<7){
+  const leaving=active.length>=3?active.reduce((a,b)=>a.level<=b.level?a:b):null;
+  return {next:beasts[g.wave],leaving};
+ }
+ if(active.length<3){
+  const level=[7,6,5].find(k=>!active.some(m=>m.level===k));
+  return {next:beasts[level-1]};
+ }
+ return {};
+}
 function phase(g){
  if(g.open&&g.log)log(g,'Gate watch. '+cur(g).name+' chooses the order. Each creature acts once.');
- if(g.open&&g.ms.filter(m=>m.owner<0).length<3)spawn(g,Math.min(5,++g.wave));
+ const {next,leaving}=gatePlan(g);
+ if(next){
+  if(leaving){
+   remove(g,leaving);
+   log(g,leaving.name+' retreats to make room for '+next.name+'. No one scores VP.');
+  }
+  g.wave=Math.min(7,g.wave+1);
+  spawn(g,next.level);
+ }
  g.remaining=g.ms.map(m=>m.id);
  runWatch(g)
 }
@@ -425,7 +449,7 @@ function batch(cfg,count,start=0){
  }
  return res
 }
-return {suits,runeNames,colors,modes,pawnFamilies,floorChoice,lengths,goal,gameExpired,lastRound,turnExpired,startTimer,closeWatch,losses,reaches,place,locationOf,resolve,cards,beasts,high,low,std,pos,layout,spaces,near,touch,coord,taxi,dist,zero,total,score,guardianVP,has,atk,def,cur,price,owner,uniqueCards,canBuy,advances,gateAt,walks,create,harvest,report,spawn,pursuit,options,apply,styles,bot,play,batch}
+return {suits,runeNames,colors,modes,pawnFamilies,floorChoice,lengths,goal,gameExpired,lastRound,turnExpired,startTimer,closeWatch,losses,reaches,place,locationOf,resolve,cards,beasts,high,low,std,pos,layout,spaces,near,touch,coord,taxi,dist,zero,total,score,guardianVP,has,atk,def,cur,price,owner,uniqueCards,canBuy,advances,gateAt,gatePlan,walks,create,harvest,report,spawn,pursuit,options,apply,styles,bot,play,batch}
 })();
 if(typeof module!=='undefined')module.exports=Game;
 
