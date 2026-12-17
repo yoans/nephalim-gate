@@ -1,6 +1,7 @@
 // Nephalim Gate • shared tabletop, browser and simulation rules
 const Game=(()=>{
 const suits=['Attack','Defense','Magic','Scavenge','Movement','Summoning'];
+const runeNames=['red','blue','green','amber','teal','violet'];
 const colors=['#ff7971','#78b7ff','#62dda5','#ffc262','#60e6e6','#db9bff'];
 const modes=[
  {name:'Nephalim Gate',map:'The Sunken Archive',team:'Explorers',goal:16,set:[0,2,1,5],bg:'ruin',rule:'Start with one rune of your explorer’s color. Score the VP on your artifacts and defeated guardians.',story:'Beneath the library, the floor slides into new patterns. Gather the runes carved into its tiles. The first explorer to uncover an artifact breaks the Gate’s seal.'},
@@ -20,40 +21,40 @@ function floorChoice({mode=0,n=4,roster,extra=[],set=modes[mode].set}){
 }
 
 const cards=[
- ['Brass Knuckles',0,'Your first hit each turn deals +1, even a free or card hit. Already hit? Start next turn.'],
- ['Long Sword',1,'Hit an enemy on a touching tile, diagonals included, for attack +1.'],
- ['Sun Bow',2,'Hit an enemy within range 2 for attack +1.'],
- ['Nunchucks',2,'Hit an enemy within range 1 for double attack.'],
- ['Power Stone',3,'Hit any enemy on the board for double attack.'],
+ ['Brass Knuckles',0,'Add 1 to your attack for your first hit each turn. Free hits and artifact hits count.'],
+ ['Long Sword',1,'Hit one enemy on a touching tile for damage equal to your attack plus 1.'],
+ ['Sun Bow',2,'Hit one enemy within range 2 for damage equal to your attack plus 1.'],
+ ['Nunchucks',2,'Deal twice your attack in damage to one enemy within range 1.'],
+ ['Power Stone',3,'Deal twice your attack in damage to one enemy anywhere on the board.'],
  ['Turtle Shell',0,'At the start of your turn, set current shield to base shield +1.'],
  ['Wall in a Can',1,'Gain 2 current shield.'],
- ['Shield Bubble',2,'Until your next turn, you may cancel one hit. Use only one Block card per turn.'],
+ ['Shield Bubble',2,'You may block one hit before your next turn. You can’t also use Veil Umbrella this turn.'],
  ['Watchtower',2,'On a colored tile, gain 2 runes of its color and 2 current shield.'],
- ['Candy Prison',2,'A rival in range 2 cannot hit anyone until their next turn ends. This includes free and card hits.'],
- ['Sonic Key',1,'A rival in range 1 cannot use active cards until their next turn ends. Passives still work.'],
+ ['Candy Prison',2,'Choose a rival within range 2. They can’t hit anyone through the end of their next turn.'],
+ ['Sonic Key',1,'A rival within range 1 can’t use artifacts that cost AP until their next turn ends.'],
  ['Art Degree',1,'Swap your colored tile for a spare of another active color. Riders stay. Return the old tile.'],
- ['Veil Umbrella',1,'Until your next turn, you may cancel one hit. Use only one Block card per turn.'],
- ['Duplication Ring',2,'Choose an active color you hold. Gain 3 runes of that color.'],
- ['Genesis',2,'Spend 1 of the 4 Genesis counters. Place a spare tile of your tile’s color in a gap touching yours.'],
+ ['Veil Umbrella',1,'You may block one hit before your next turn. You can’t also use Shield Bubble this turn.'],
+ ['Duplication Ring',2,'Choose a rune you have. Take 3 more of that color from the bank.'],
+ ['Genesis',2,'Spend 1 shared Genesis counter. Place a copy of your colored tile in a touching gap.'],
  ['Sprout',0,'When you harvest, gain 1 extra rune of your tile’s color. Nothing extra on the Gate.'],
  ['Flourish',1,'Take 1 rune of any active color.'],
- ['Spyglass',2,'Choose a rival within range 2. Gain the runes they would harvest where they stand now. They lose nothing.'],
- ['Pyramid Scheme',2,'Choose a color you hold. Gain that many more runes of it, up to 3.'],
- ['Root of All Evil',3,'Take up to 2 runes of one color from each rival. Ignore shield, Block and Candy Prison.'],
- ['Strider',0,'Your first Move each turn costs 0 AP. Already took a Move? Start next turn. Ignore card moves.'],
+ ['Spyglass',2,'Copy the harvest of a rival within range 2. Take those runes from the bank. They lose nothing.'],
+ ['Pyramid Scheme',2,'Choose a rune color you have. Take 1 more for each rune of that color you hold, up to 3.'],
+ ['Root of All Evil',3,'Choose one color. Take up to 2 runes of that color from each rival. This is not a hit.'],
+ ['Strider',0,'Your first Move action each turn costs 0 AP. Moving with an artifact doesn’t count.'],
  ['Long Arms',1,'Slide any tile, even the Gate, into an adjacent gap. All riders move with it. No free hit.'],
  ['Moon Shoes',1,'Jump straight over one gap, diagonals allowed, to the tile beyond. You may make a free hit there.'],
- ['Wind Skates',1,'Move to any tile within range 2, even across gaps. You may make a free hit there.'],
+ ['Wind Skates',1,'Move to another tile within range 2, even across gaps. You may make a free hit there.'],
  ['Gate Compass',1,'Move to any other tile. You may make a free hit there.'],
  ['Call of Dust',2,'If your familiar is off the board, place it on a touching tile. It has 2 HP and 1 attack.'],
  ['Twin Moths',2,'If your familiar is off the board, place it on a touching tile. It has 3 HP and 2 attack.'],
- ['Desummon',1,'Remove a creature in range 2, even your familiar. Gain 2 violet runes. No pawn or VP.'],
- ['Wolf Pack',1,'Give your familiar on the board +2 HP. It acts now and again during Gate watch.'],
+ ['Desummon',1,'Remove a guardian or familiar within range 2. Gain 2 violet runes. No pawn or VP.'],
+ ['Wolf Pack',1,'Your familiar gains 2 HP and takes an extra turn now. It still acts during Gate watch.'],
  ['Violet Wyrm',2,'If your familiar is off the board, place it on a touching tile. It has 5 HP and 3 attack.']
 ].map(([name,ap,text],id)=>({id,name,ap,text,c:Math.floor(id/5),vp:id%5+1}));
 const beasts=[
  ['The Nephalim',3,2,2,1,'It follows tile edges to the nearest reachable player and hits once on that player’s tile.'],
- ['Bronze Golem',4,2,3,1,'Set its armor to 1 each time it acts. The next hit it takes deals 1 less damage and clears the armor.'],
+ ['Bronze Golem',4,2,3,1,'Set its armor to 1 each time it acts. Remove the armor on the next hit to absorb 1 damage.'],
  ['Void Horror',5,3,3,2,'It can chase players diagonally as well as across edges. It hits once on its target’s tile.'],
  ['Ash Daemon',6,3,4,2,'It moves by edges. If no player shares its tile, it hits a random player on a touching tile.'],
  ['The Fallen',7,4,4,3,'It can move diagonally. If no player shares its tile, it hits a random player on a touching tile.']
@@ -112,7 +113,7 @@ function begin(g){startTimer(g);const p=cur(g);g.ap=5;g.used=[];g.focus=false;g.
 function harvest(g,p,at=p.at){let r=zero();for(let a of [at,...near[at]]){let c=g.grid[a];if(c>=0&&c<6)r[c]++}if(g.grid[at]<6&&has(p,15))r[g.grid[at]]++;return r}
 const add=(p,r)=>r.forEach((v,c)=>p.r[c]+=v);
 function richest(p){let i=0;for(let j=1;j<6;j++)if(p.r[j]>p.r[i])i=j;return i}
-function report(g,p,r){return g.set.filter(c=>r[c]).map(c=>r[c]+' '+suits[c]).join(', ')||'nothing'}
+function report(g,p,r){return g.set.filter(c=>r[c]).map(c=>r[c]+' '+runeNames[c]+(r[c]===1?' rune':' runes')).join(', ')||'nothing'}
 function finish(g,reason){delete g.turnDeadline;let best=Math.max(...g.ps.map(score));g.winners=g.ps.filter(p=>score(p)===best).map(p=>p.id);g.end=reason;log(g,g.winners.map(i=>g.ps[i].name).join(' & ')+' '+(g.winners.length>1?'tie':'wins')+' with '+best+' VP.')}
 function check(g){if(g.opt.finish==='instant'&&reaches(g,score(cur(g))))finish(g,'goal')}
 // Every point pays for one shield or one rune, in order. Only remaining
@@ -141,7 +142,7 @@ function damage(g,from,p,d,actor=from?.name,spend,selected){
   for(let j=0;j<loss.runes;j++){
    const c=richest(p);p.r[c]--;taken[c]++;if(from)from.r[c]++
   }
-  if(g.log)parts.push((from?'stole ':'returned to the vault · ')+report(g,p,taken))
+  if(g.log)parts.push((from?'stole ':'returned ')+report(g,p,taken)+(from?'':' to the bank'))
  }
  if(loss.ids.length){
   const id=selected??loss.ids[0];
@@ -158,13 +159,13 @@ function hit(g,p,q,mult=1,bonus=0){
  if(q.id<10){g.raided.push(q.id);g.metrics.raids++;damage(g,p,q,d);return}
  if(q.armor){d=Math.max(0,d-1);q.armor=0;if(!d){log(g,q.name+' lost its armor. Hit again to damage it.',p.id);return}}
  let n=Math.min(q.hp,d);q.hp-=n;p.r[q.color]+=n;
- if(!q.hp){remove(g,q);if(q.owner<0){(p.guardians??=[]).push(q.level);}g.metrics.kills++;log(g,p.name+' defeated '+q.name+' • +'+q.vp+' VP, +'+n+' '+suits[q.color]+'.',p.id)}
- else log(g,p.name+' hit '+q.name+' • +'+n+' '+suits[q.color]+'.',p.id)
+ if(!q.hp){remove(g,q);if(q.owner<0){(p.guardians??=[]).push(q.level);}g.metrics.kills++;log(g,p.name+' defeated '+q.name+' • +'+q.vp+' VP, +'+n+' '+runeNames[q.color]+(n===1?' rune.':' runes.'),p.id)}
+ else log(g,p.name+' hit '+q.name+' • +'+n+' '+runeNames[q.color]+(n===1?' rune.':' runes.'),p.id)
 }
 function gateAt(g){return g.grid.indexOf(6)}
 function spawn(g,l,at=gateAt(g),owner=-1,hp=0,attack=0){
  let m=owner<0?{...beasts[l-1],color:pick(g,g.set)}:{name:g.ps[owner].name+'’s familiar',hp,speed:2,atk:attack,vp:0,color:5,level:0};
- Object.assign(m,{at,owner,id:++g.lastId,armor:0});g.ms.unshift(m);log(g,m.name+' appeared '+locationOf(g,at)+'. '+m.hp+' HP, '+m.atk+' attack. '+(owner<0?'Players':'Rivals')+' earn 1 '+suits[m.color]+' per HP removed.');return m
+ Object.assign(m,{at,owner,id:++g.lastId,armor:0});g.ms.unshift(m);log(g,m.name+' appeared '+locationOf(g,at)+'. '+m.hp+' HP, '+m.atk+' attack. '+(owner<0?'Players':'Rivals')+' earn 1 '+runeNames[m.color]+' rune per HP removed.');return m
 }
 // Describe legal targets without consuming a random draw. Gate watch uses
 // this same search to explain each creature's current route.
@@ -311,8 +312,8 @@ function apply(g,o){
  if(k==='walk'||k==='use'&&id>=22&&id<=24){p.at=to;g.visited.push(to);if(k==='walk')g.walk=true;log(g,p.name+' moved to '+place(g,to)+'.',p.id);if(q)hit(g,p,q)}
  if(k==='slide'){moveTile(g,a,to);g.visited.push(to);if(g.mode===1&&!g.slide&&g.grid[to]<6)p.r[g.grid[to]]++;g.slide=true;log(g,p.name+(g.grid[to]===6?' slid the Gate to ':' slid to ')+coord(to)+'.',p.id)}
  if(k==='hit')hit(g,p,q);
- if(k==='focus'){p.r[c]++;g.focus=true;log(g,p.name+' gathered 1 '+suits[c]+' rune.',p.id)}
- if(k==='trade'){p.r[src]-=2;p.r[c]++;g.trade=true;log(g,p.name+' traded 2 '+suits[src]+' runes for 1 '+suits[c]+' rune.',p.id)}
+ if(k==='focus'){p.r[c]++;g.focus=true;log(g,p.name+' gathered 1 '+runeNames[c]+' rune.',p.id)}
+ if(k==='trade'){p.r[src]-=2;p.r[c]++;g.trade=true;log(g,p.name+' traded 2 '+runeNames[src]+' runes for 1 '+runeNames[c]+' rune.',p.id)}
  if(k==='build'){g.set.forEach(i=>p.r[i]--);p.spires++;log(g,p.name+' raised a spire • +2 VP.',p.id)}
  if(k==='buy'){
   p.r[cards[id].c]-=price(g,id);p.cards.push(id);g.metrics.buys++;const first=!g.open;g.open=true;
@@ -327,12 +328,12 @@ function apply(g,o){
   if(id<5)hit(g,p,q,id>=3?2:1,id<3?1:0);
   if(id===6||id===8)p.shield+=2;if(id===8)p.r[g.grid[a]]+=2;
   if(id===7||id===12){p.ward=true;p.blockSource=id;log(g,p.name+' may block one hit of their choice before their next turn.',p.id)}if(id===9)q.ice=true;if(id===10)q.mute=true;
-  if(id===11)g.grid[a]=c;if(id===13)p.r[c]+=3;if(id===14){g.grid[to]=g.grid[a];g.extra++;log(g,'Genesis · '+suits[g.grid[a]]+' at '+coord(to)+' · '+(4-g.extra)+' copies left.',p.id)}
+  if(id===11)g.grid[a]=c;if(id===13)p.r[c]+=3;if(id===14){g.grid[to]=g.grid[a];g.extra++;log(g,'Genesis · '+runeNames[g.grid[a]]+' at '+coord(to)+' · '+(4-g.extra)+' Genesis counters left.',p.id)}
   if(id===16)p.r[c]++;if(id===17)add(p,harvest(g,q));if(id===18)p.r[c]+=Math.min(3,p.r[c]);
   if(id===19)for(let z of g.ps)if(z!==p){let n=Math.min(2,z.r[c]);p.r[c]+=n;z.r[c]-=n}
   if(id===21){moveTile(g,src,to);log(g,p.name+' slid '+(g.grid[to]===6?'the Gate from ':'')+coord(src)+' to '+coord(to)+' with Long Arms.',p.id)}
   if([25,26,29].includes(id))spawn(g,0,to,p.id,id===25?2:id===26?3:5,id===25?1:id===26?2:3);
-  if(id===27){remove(g,q);p.r[5]+=2;log(g,p.name+' removed '+q.name+' · +2 Summoning, no VP.',p.id)}
+  if(id===27){remove(g,q);p.r[5]+=2;log(g,p.name+' removed '+q.name+' · +2 violet runes, no VP.',p.id)}
   if(id===28){let m=g.ms.find(t=>t.owner===p.id);m.hp+=2;stalk(g,m)}
  }
  if(!g.pending)check(g)
@@ -424,7 +425,7 @@ function batch(cfg,count,start=0){
  }
  return res
 }
-return {suits,colors,modes,pawnFamilies,floorChoice,lengths,goal,gameExpired,lastRound,turnExpired,startTimer,closeWatch,losses,reaches,place,locationOf,resolve,cards,beasts,high,low,std,pos,layout,spaces,near,touch,coord,taxi,dist,zero,total,score,guardianVP,has,atk,def,cur,price,owner,uniqueCards,canBuy,advances,gateAt,walks,create,harvest,report,spawn,pursuit,options,apply,styles,bot,play,batch}
+return {suits,runeNames,colors,modes,pawnFamilies,floorChoice,lengths,goal,gameExpired,lastRound,turnExpired,startTimer,closeWatch,losses,reaches,place,locationOf,resolve,cards,beasts,high,low,std,pos,layout,spaces,near,touch,coord,taxi,dist,zero,total,score,guardianVP,has,atk,def,cur,price,owner,uniqueCards,canBuy,advances,gateAt,walks,create,harvest,report,spawn,pursuit,options,apply,styles,bot,play,batch}
 })();
 if(typeof module!=='undefined')module.exports=Game;
 
