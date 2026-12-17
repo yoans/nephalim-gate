@@ -332,12 +332,18 @@ a:focus-visible{outline:2px solid var(--gold);outline-offset:4px}nav{white-space
 #dialog-clock.urgent{color:#ffbe82}
 #round .clock-low{color:#ffca91}
 @media(max-width:430px){.gate-name{letter-spacing:0;font-size:6.4px;padding:0 1px}#dhead{gap:8px}#dialog-clock{font-size:11px}}
+.starter{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.starter label{font-weight:600;color:#f7daa8}
+.starter select{width:auto;padding:6px 12px}
+.starter small{color:#bdd6d4;flex:1;min-width:205px;line-height:1.32}
+.give-artifact img{width:48px;height:48px}
+@media(max-width:480px){.starter{gap:6px}.starter select{flex:1}.starter small{flex-basis:100%}}
 </style></head><body><div id="scene"></div>
 <header class="row"><div class="flex" id="brand"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="32" cy="32" r="22"/><circle cx="32" cy="32" r="15"/><path d="M32 1 40 25 63 32 40 39 32 63 24 39 1 32 24 25Z" fill="#0b2430"/><path d="m32 10 4 19 17 3-17 3-4 19-4-19-17-3 17-3Z" fill="currentColor"/><path d="m11 11 9 4-5 5Zm42 0-4 9-5-5ZM11 53l4-9 5 5Zm42 0-9-4 5-5Z" fill="currentColor"/><circle cx="32" cy="32" r="4" fill="#142730"/></svg><h1 id="title">Nephalim Gate</h1></div><nav class="flex" id="nav"></nav></header>
 <main><aside id="left" class="stack"><section class="panel" id="roster"></section><section class="panel" id="gate"></section></aside>
 <section id="arena"><div id="round" class="mid"></div><div id="frame"><i class="corner"></i><i class="corner"></i><i class="corner"></i><i class="corner"></i><div id="coords" aria-hidden="true"></div><div id="grid" role="group" aria-label="Sliding board, columns A through G and rows 1 through 7"></div></div><div id="hint" class="mid"><span class="hint-icon" aria-hidden="true">i</span><span id="hint-text" role="status"></span><button id="hint-cancel" onclick="pickAction('walk')" hidden>Cancel</button></div></section>
 <section class="panel" id="right"></section></main>
 <dialog id="dialog"><div id="dhead" class="row"><h2 id="dtitle"></h2><span id="dialog-clock"></span><button aria-label="Close" id="close" onclick="dismiss()"></button></div><div id="dcontent"></div></dialog>
-<script src="core.js?v=explorers3"></script>
-<script src="game.js?v=explorers3"></script>
+<script src="core.js?v=learn1"></script>
+<script src="game.js?v=learn1"></script>
 </body></html>

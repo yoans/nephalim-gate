@@ -84,10 +84,10 @@ function printLibrary(){
  $('nav').innerHTML=`<a class="link print-back" href="${bookURL(launchMode)}">Back to game ${I('next')}</a>`;
  const main=document.querySelector('main');
  main.innerHTML=`<section class="shelf">
-  <div><h2>Print &amp; Play</h2><p>Print page 4 at 100% on US Letter and measure the scale bar. Print pages 1–16, your chosen mats from 17–22, then cards on 23–26. For backs, print page 27 four times. Page 28 gives everyone turn and hit cards. Play two practice rounds on page 29. Keep page 30 beside the tracker and page 31 by the vault. Cut out the runes on page 32. Each counts as one. Page 33 has spare guardian pawns. Cut them as needed.</p></div>
-  <article class="panel featured"><img src="${art.board0}" alt="Sunken Archive sliding board"><div class="stack"><small class="tag">2–4 players · VP target, rounds or game timer</small><h3>Nephalim Gate</h3><p>The 19¼-inch board fits six Letter sheets. Each 2½-inch floor tile carries its riders as it slides. Already have the board? Table aids &amp; practice includes the reference cards, a worked example, creature tracker, card rulings, cutout tokens and spare guardian pawns.</p>
+  <div><h2>Print &amp; Play</h2><p>New to the game? The Quick Start covers a turn on one page, with a glossary on the back. For a first game, follow the two practice rounds on page 4 of the rulebook.</p></div>
+  <article class="panel featured"><img src="${art.board0}" alt="Sunken Archive sliding board"><div class="stack"><small class="tag">2–4 players · VP target, rounds or game timer</small><h3>Nephalim Gate</h3><p>In the complete game, print page 4 at 100% on US Letter and measure the scale bar. Choose mats from pages 17–22. Print card fronts on 23–26 and four copies of 27 for optional backs. A print shop can print the 19¼-inch One-Piece Board at actual size to save taping six sheets.</p>
    <div class="books">${bookLink(0,'Complete game · 33 pages','btn gold')}<a class="btn" href="${bookURL(0)}">Play game ${I('next')}</a></div>
-   <div class="extras">${pdfLink('nephalim-gate-rulebook','Nephalim Gate - Rulebook','Rules &amp; examples <small>6 pages</small>')}${pdfLink('nephalim-gate-tokens','Nephalim Gate - Tokens','Runes &amp; reminders <small>1 page</small>')}${pdfLink('nephalim-gate-guardian-pawns','Nephalim Gate - Guardian Pawns','Guardian pawns <small>1 page</small>')}${aidsLink()}${boardLink()}${reserveLink()}${posterLink()}${baseLink()}${pawnLink()}${familiarLink()}</div></div></article>
+   <div class="extras">${pdfLink('nephalim-gate-quick-start','Nephalim Gate - Quick Start','Quick start &amp; glossary <small>2 pages</small>')}${pdfLink('nephalim-gate-rulebook','Nephalim Gate - Rulebook','Rules &amp; glossary <small>8 pages</small>')}${pdfLink('nephalim-gate-print-check','Nephalim Gate - Print Check','Card print check <small>1 page</small>')}${pdfLink('nephalim-gate-tokens','Nephalim Gate - Tokens','Runes &amp; reminders <small>1 page</small>')}${pdfLink('nephalim-gate-guardian-pawns','Nephalim Gate - Guardian Pawns','Guardian pawns <small>1 page</small>')}${aidsLink()}${boardLink()}${reserveLink()}${posterLink()}${baseLink()}${pawnLink()}${familiarLink()}</div></div></article>
   <article class="panel mat-shelf" id="mats">
    <button class="mat-art" onclick="expandMat()" aria-label="Enlarge selected player mat" aria-haspopup="dialog"><img id="mat-preview" width="1080" height="810" alt=""><span aria-hidden="true">＋</span></button>
    <div class="stack"><small class="tag">Nephalim Gate · Dry erase</small><h3>Player mats</h3>
@@ -259,7 +259,7 @@ function powerBlock(id,p=cur(g)){
  if(id===14&&g.extra>=4)return 'All 4 shared Genesis copies spent';
  if(id===28&&!pet)return 'Summon your familiar first';
  if(callsFamiliar(id)&&pet)return 'Familiar in play · Limit one';
- if([7,12].includes(id)&&p.ward)return 'Already protected · Blocks do not stack';
+ if([7,12].includes(id)&&(p.ward||g.used.some(k=>k===7||k===12)))return 'You already used a Block card this turn';
  if(gate&&[8,11,14].includes(id))return 'Move off the Gate onto a colored tile';
  if(g.ap<a.ap)return 'Needs '+a.ap+' AP · '+g.ap+' left';
  if(filter('use').some(o=>o.id===id))return '';
@@ -289,7 +289,7 @@ function powerReminder(id,p){
  }
  if((G.lastRound(g)||G.gameExpired(g))&&callsFamiliar(id))return 'Final round · No creature phase';
  if(id===14)return g.extra>=4?'VP only · All 4 copies spent':(4-g.extra)+' shared copies left';
- if([7,12].includes(id)&&(p.ward||has(p,id===7?12:7)))return 'Blocks do not stack';
+ if([7,12].includes(id)&&(p.ward||has(p,id===7?12:7)))return 'Choose one Block card per turn';
  if(callsFamiliar(id)&&g.ms.some(m=>m.owner===p.id))return 'One familiar at a time';
  if(cards[id].ap&&g.ap<2+cards[id].ap)return 'Uncover now, use on a later turn';
  return ''
@@ -330,15 +330,22 @@ function turnReminder(){
  if(filter('walk').some(o=>o.target!=null))return 'Swords mark optional free attacks. Each rival can be hit once per turn.';
  return 'Move to a lit tile, even diagonally. Harvest your tile and its edge neighbors.'
 }
+function lossSummary(p,d){
+ const {shield,runes,ids}=G.losses(p,d),out=[];
+ if(shield)out.push(shield+' shield');
+ if(runes)out.push(runes+' rune'+(runes===1?'':'s'));
+ if(ids.length)out.push(ids.length===1?cards[ids[0]].name:'one '+cards[ids[0]].vp+' VP artifact of your choice');
+ return out.length?out.join(' + '):'nothing'
+}
 function hitPreview(o){
  const t=entity(o.target),p=cur(g),a=atk(p),d=o.k==='use'&&o.id<5?(o.id<3?a+1:a*2):a;
  if(t.id<10){
   if(t.ward)return t.name+' may spend a Block to cancel this hit.';
-  const left=d-t.shield;
-  if(left<=0)return t.name+' · Shield '+t.shield+' → '+(t.shield-d);
-  if(total(t.r))return t.name+' · Take '+Math.min(2,left,total(t.r))+' rune'+(Math.min(2,left,total(t.r))===1?'':'s');
-  const card=t.cards.filter(i=>!has(p,i)).sort((a,b)=>cards[a].vp-cards[b].vp||a-b)[0];
-  return t.name+' · '+(card!=null?'Take '+cards[card].name:'No loot')
+  const {shield,runes,ids}=G.losses(t,d);
+  const take=[];
+  if(runes)take.push(runes+' rune'+(runes===1?'':'s'));
+  if(ids.length)take.push(ids.length===1?cards[ids[0]].name:'one '+cards[ids[0]].vp+' VP artifact (defender picks)');
+  return t.name+' · '+(take.length?'Take '+take.join(' + '):shield?'Shield '+t.shield+' → '+(t.shield-shield):'No loot')
  }
  const take=Math.min(t.hp,Math.max(0,d-t.armor));
  return t.name+' · '+(!take?'Break armor':'+'+take+' '+suits[t.color]+(t.hp===take?' · +'+t.vp+' VP':' · '+(t.hp-take)+' HP left'))
@@ -473,9 +480,12 @@ function promptChoice(){
  const choice=g.pending,p=g.ps[choice.player];
  $('close').style.display='none';
  if(choice.kind==='block'){
-  const left=Math.max(0,choice.d-p.shield);
-  const lost=total(p.r)?'lose '+Math.min(left,2,total(p.r))+' rune'+(Math.min(left,2,total(p.r))===1?'':'s'):p.cards.length?'lose your lowest VP artifact':'have nothing to lose';
-  modal(p.name+' · Spend your Block?',`<div class="row">${avatar(p)}<strong>${choice.actor} hits for ${choice.d}</strong></div><p>If you take the hit, your shield goes from ${p.shield} to ${Math.max(0,p.shield-choice.d)}${left?' and you '+lost:''}. A saved Block expires at the start of your next turn.</p>${btn('answerChoice(true)','Block this hit','btn gold')}${btn('answerChoice(false)','Take the hit and save Block','btn')}`)
+  modal(p.name+' · Block this hit?',`<div class="row">${avatar(p)}<strong>${choice.actor} hits for ${choice.d}</strong></div><p>If you take the hit, you lose ${lossSummary(p,choice.d)}. You can still block one later hit before your next turn.</p>${btn('answerChoice(true)','Block this hit','btn gold')}${btn('answerChoice(false)','Take the hit and save Block','btn')}`)
+ }else if(choice.kind==='artifact'){
+  const {shield,runes,ids}=G.losses(p,choice.d);
+  const destination=choice.from==null?'the vault':g.ps[choice.from].name;
+  const spent=[shield?shield+' shield':'',runes?runes+' rune'+(runes===1?'':'s'):''].filter(Boolean).join(' and ');
+  modal(p.name+' · Choose an artifact',`<p>${choice.actor} hits for ${choice.d}. ${spent?'After losing '+spent+', you still have damage left. ':''}Give one of your lowest VP artifacts to ${destination}. You keep your levels.</p>${ids.map(id=>btn('answerChoice('+id+')',img('a'+id,'portrait')+'<span><strong>'+cards[id].name+' · '+cards[id].vp+' VP</strong><small>'+cards[id].text+'</small></span>','btn option watch-next give-artifact')).join('')}`)
  }else{
   modal('Gate watch · '+p.name+' chooses',`<p>Which creature acts next? Each acts once. Targets follow the chase rules and may change after each hit.</p>${g.remaining.map(id=>{
    const m=entity(id);
@@ -590,7 +600,7 @@ function activate(id){
  dismiss();pickAction(id)
 }
 function newGame(){draft={...cfg,roster:[...cfg.roster],seats:[...cfg.seats],set:[...cfg.set],extra:[...(cfg.extra||[])],seed:freshSeed()};setup()}
-function setCount(n){draft.n=n;draft.seats=Array.from({length:n},(_,i)=>draft.seats[i]??1);setup()}
+function setCount(n){if(draft.starter>=n)draft.starter=0;draft.n=n;draft.seats=Array.from({length:n},(_,i)=>draft.seats[i]??1);setup()}
 function setExtra(index,family){
  if(!draft.owned.includes(family)&&!draft.extra.includes(family)){
   draft.extra[index]=family;setup(!!dlg.querySelector('details[open]'));$('extra'+index).focus({preventScroll:true})
@@ -607,7 +617,7 @@ function floorDraft(d){
  return `<section class="floor-draft"><div class="row"><span class="tag">Floor colors</span><small>4 tiles per color</small></div>
  <div class="group-tiles n${d.n}">${group}</div>
  ${extra?'<div class="group-extras">'+extra+'</div>':''}
- <p class="sub">${d.n===4?'Each explorer adds a color.':d.n===3?'Each explorer adds a color. Choose the fourth together.':'Each explorer adds a color. Each player picks one more.'} ${d.mode===0?'Each player starts with one matching rune. ':''}${d.set.includes(5)?'Violet adds three unique cards that can summon familiars.':'Include violet to summon familiars.'}</p></section>`
+ <p class="sub">${d.n===4?'Each explorer adds its color.':d.n===3?'Each explorer adds its color. Choose the fourth together.':'Each explorer adds its color. Each player picks another available color.'} ${d.mode===0?'Each player starts with one matching rune. ':''}${d.set.includes(5)?'Violet adds three unique cards that can summon familiars.':'Include violet to summon familiars.'}</p></section>`
 }
 function pairImages(k){
  return `<span class="pair-pics">${img(explorers[k].portrait)}${img('f'+k)}</span>`
@@ -618,7 +628,7 @@ function seatTile(s,i){
   <button class="who-picks" id="pair${i}" onclick="pairMenu(${i})" aria-label="Change pawn for player ${i+1}, ${e.name} and ${e.familiar}">
   ${pairImages(k)}<span class="seat-title"><strong>${e.name}</strong><small>Change ${I('arrow')}</small></span>
   </button>
-  <label><span>Player ${i+1}${i===0?' · starts':''}</span><select id="seat${i}" aria-label="Player ${i+1} control" onchange="draft.seats[${i}]=+this.value">${opts(['Human',...styles.map(v=>v+' bot')],s)}</select></label>
+  <label><span>Player ${i+1}${i===(draft.starter??0)?' · starts':''}</span><select id="seat${i}" aria-label="Player ${i+1} control" onchange="draft.seats[${i}]=+this.value">${opts(['Human',...styles.map(v=>v+' bot')],s)}</select></label>
  </div>`
 }
 function pairMenu(i){
@@ -651,7 +661,7 @@ function lengthMenu(d){
 function lengthTip(){
  const k=draft.length,n=draft.value;
  if(!Number.isInteger(n)||n<1||n>999)return 'Enter a whole number from 1 to 999.';
- return (k==='vp'?'First to '+n+' VP wins immediately. We suggest 16 VP.':k==='time'?'Start the clock with the first turn. Finish the current turn when time runs out. Most VP wins.':'Play '+n+' full round'+(n===1?'':'s')+'. Most VP after the last turn wins.')+(draft.seconds?' At the turn limit, automatically harvest and turn up to 2 spare AP into shield.':'')
+ return (k==='vp'?'First to '+n+' VP wins immediately. We suggest 16 VP.':k==='time'?'Start the clock with the first turn. When time runs out, finish the current turn. Most VP wins.':'Play '+n+' full round'+(n===1?'':'s')+'. Most VP after the last turn wins.')+(draft.seconds?' At the turn limit, automatically harvest and turn up to 2 spare AP into shield.':'')
 }
 function editLimit(){
  const field=$('limit');draft.value=field.valueAsNumber;
@@ -665,9 +675,14 @@ function pickLength(button){
  document.querySelector('.duration').outerHTML=lengthMenu(draft);
  document.querySelector('[data-length="'+draft.length+'"]').focus({preventScroll:true});editLimit()
 }
+function chooseStarter(field){
+ draft.starter=field.value==='random'?'random':Number(field.value);
+ document.querySelectorAll('.seat-tile label>span').forEach((label,i)=>label.textContent='Player '+(i+1)+(i===draft.starter?' · starts':''))
+}
 function setup(open=false){
  let d=draft,m=modes[d.mode];Object.assign(d,G.floorChoice(d));modal('New game',`<div class="campaign" style="background-image:linear-gradient(0deg,#04141def,transparent),url(${art[m.bg]})"><h3>${m.map}</h3><small>${m.rule}</small></div>${lengthMenu(d)}
  <div class="row"><span class="tag">Players</span><div class="tabs">${[2,3,4].map(i=>btn('setCount('+i+')',i,'btn '+(d.n===i?'selected':''))).join('')}</div></div>
+ <div class="starter"><label for="starter">First player</label><select id="starter" onchange="chooseStarter(this)">${d.seats.map((_,i)=>`<option value="${i}" ${(d.starter??0)===i?'selected':''}>${explorers[d.roster[i]].name}</option>`).join('')}<option value="random" ${d.starter==='random'?'selected':''}>Random</option></select><small>Start at D3 and play clockwise. With two players, start opposite each other.</small></div>
  <div class="seat-grid">${d.seats.map(seatTile).join('')}</div>
  <div class="tabs">${btn('fillSeats(0)','All human','btn small')}${btn('fillSeats(1)','Watch bots','btn small')}${btn('fillSeats(2)','Solo vs bots','btn small')}</div>
  ${floorDraft(d)}
@@ -677,19 +692,19 @@ function setup(open=false){
 function fillSeats(t){draft.seats=draft.seats.map((_,i)=>t===0?0:t===1?i+1:i===0?0:i+1);setup()}
 function launch(){if($('limit')&&(!$('limit').value||!$('limit').reportValidity()))return;dismiss();start(draft)}
 const rules=[
- ['Take a turn',`<h3>Choose your explorer</h3><p>In New game, select Change beside any explorer. Each color has its own familiar. ${launchMode===0?'Your explorer starts with one matching rune. Everyone can spend all four colors.':''} Each pawn adds four matching floor tiles. With four players the pawns set all four colors. With three, choose one unused color together. With two, each player adds a different unused color. All four colors are shared. To summon a familiar, include violet by choosing Lyra or adding violet as an extra color.</p>${pawnLink()}<h3>Uncover artifacts and hunt guardians</h3><p>Count the VP on your artifacts and the guardian pawns you collected${launchMode===2?', plus 2 VP per spire':''}. ${launchMode===0?'Choose a VP target (16 suggested), a number of rounds or a game timer. A separate optional turn timer ends your turn automatically, including harvest and up to 2 shield from spare AP.':''}</p>
- <h3>Spend up to 5 action points</h3><p><strong>Move · 1 AP.</strong> Step onto any touching tile, even diagonally. Crossed swords mean you may Attack one enemy on that tile for free. Choose a target or move without attacking.</p>
+ ['Take a turn',`<h3>Choose your explorer</h3><p>In New game, select Change beside any explorer. Each color has its own familiar. ${launchMode===0?'Everyone has the same abilities. Your explorer starts with one matching rune. Everyone can spend all four colors.':''} Each explorer adds its color. With three players, agree on one more color. With two, each player chooses another available color. All four colors are shared. To summon a familiar, include violet by choosing Lyra or adding violet as an extra color.</p><h3>Who goes first?</h3><p>Choose the player who owns the oldest real-life artifact, or select Random. The first explorer starts at D3. Play clockwise through E4, D5 and C4. With two explorers use D3 and D5. Each color is assigned at random to a group of four tiles.</p>${pawnLink()}<h3>Uncover artifacts and hunt guardians</h3><p>Count the VP on your artifacts and the guardian pawns you collected${launchMode===2?', plus 2 VP per spire':''}. ${launchMode===0?'Try 16 VP, 8 rounds or a 30-minute game timer. Set any of these limits before play. When time runs out, finish the current turn. For rounds or time, most VP wins and tied leaders share victory. A separate optional turn timer ends your turn automatically, including harvest and up to 2 shield from spare AP.':''}</p>
+ <h3>Spend up to 5 action points</h3><p><strong>Move · 1 AP.</strong> Step onto any touching tile, even diagonally. Crossed swords mean you may make a free hit against one enemy on that tile. Choose a target or move without attacking.</p>
  <p><strong>Slide · ${launchMode===1?'First free, then 1 AP':'1 AP'}.</strong> Follow an arrow into an empty space one edge away. The tile and its riders move together. The Gate starts at D4 and slides like any other tile, even while sealed. To see a crowd, tap the + count or press Shift+Enter on the tile. Read columns A–G and rows 1–7 along the edges.${launchMode===1?' On your first Slide each turn, gain 1 rune if you slide a colored tile.':''}</p>
  <p><strong>Gather · 1 AP.</strong> Take one rune matching your current colored tile, once a turn. <strong>Trade · 1 AP.</strong> Once per turn, give the bank two runes of one color for one rune of a different active color.</p>
- <p><strong>Attack · 1 AP.</strong> Hit on your explorer’s tile or one edge away. If damage gets through and your rival began the hit with no runes, take their lowest VP artifact. <strong>Uncover · 2 AP.</strong> Spend matching runes to take a card. The first explorer to uncover an artifact breaks the Gate’s seal. Split 1 point per VP on it between Attack and Base Shield. Choose Use and pay the printed AP once per active artifact per turn.</p>
- <h3>End turn to harvest</h3><p>Take one matching rune per colored tile under you or sharing an edge. Ignore gaps, diagonals and the Gate. Two red tiles pay two red runes. Gather is separate. Check the preview before ending. Each unspent AP adds one shield, up to two, until your next turn. Even at 0 AP, a free action is still available if marked FREE. Everyone plays once counterclockwise. The last player chooses the order in which creatures act. The explorer with the fewest VP starts the next round. Break ties at random. At the table, pass that explorer the first player marker.</p>`],
- ['Artifacts and combat',`<h3>Uncover an artifact</h3><p>Gather runes from the floor to unlock the vault’s artifacts. Select Uncover and choose a color. Spend 2 AP plus 3, 4, 5, 6 or 8 matching runes to uncover a 1, 2, 3, 4 or 5 VP artifact. Choose any available card. There is one copy of each. Whoever holds it scores its VP.</p><h3>Level up</h3><p>Each artifact leaves a permanent mark on the explorer who uncovers it. Gain one point for each VP printed on the card. Split those points between Attack (max 3) and Base Shield (max 5). Every point in Base Shield also raises Current Shield by 1 immediately. Attack rises immediately too. Use as many points as fit. Excess points give no temporary boost. Only card effects can raise a hit above 3. Current Shield can exceed 5. Stealing a card moves its VP but grants no levels.</p><p><strong>Example</strong> · Uncover Shield Bubble for 2 AP and 5 blue runes. Its 3 VP could give you +1 Attack and +2 Base Shield. You also gain 2 Current Shield. The card is still worth 3 VP. Spend another 2 AP to gain Block.</p><p>Keep all cards face up. Pay a card’s AP cost to use it once per turn, even the turn you gain it. Passives work automatically. The browser marks used cards for you. Range counts steps including diagonals across gaps. Cancel or Escape stops targeting. Undo or Z rewinds one action before you end your turn.</p><h3>When a hit lands</h3><p>Shield refreshes to base plus passive bonuses at the start of your turn. Activate Shield Bubble (2 AP) or Veil Umbrella (1 AP) to gain Block. Choose whether to spend it when a hit lands, even from a creature. Calling Block before damage cancels the whole hit. If you pass or forget, the hit stands and you keep the Block until your next turn begins. You can have only one Block. Candy Prison prevents a rival from dealing hits, even on entry. Sonic Key prevents active card use. Both end after the affected player’s next turn. You cannot repeat a pending penalty or copy an empty harvest. An Attack rune helps uncover red artifacts. Damage uses the attack stat. Shield absorbs damage first. Excess takes up to two runes, one per point from the largest pile each time. Break ties in the family order Attack, Defense, Magic, Scavenge, Movement, Summoning. If the target was empty before the hit, excess takes their lowest-level artifact. Break ties in the same order. A stolen card moves with its VP to the attacker. Theft grants no stat upgrade. A creature discards stolen runes and returns a stolen artifact to the vault. The previous owner keeps base upgrades.</p><p>Each rival can be hit only once on your turn, including entry hits. You can still share a tile. Creature targets have no hit limit. Nobody is eliminated.</p>`],
- ['Creatures',`<h3>Who moves the pieces?</h3><p>After everyone takes a turn, the last player chooses the order. Resolve each creature once, including the new guardian. The chase rules decide targets. Nobody spends AP. Skip this phase when the game ends.</p>
- <h3>When does a guardian arrive?</h3><p>The first explorer to uncover an artifact breaks the Gate’s seal. From then on, add a guardian to the Gate at round end if fewer than three are in play. It arrives wherever the Gate is now. At the table, use spare pawns for repeat arrivals. The first four arrivals are levels 1 through 4. All later guardians are level 5. Each guardian gets a random reward color from the four in play.</p>
+ <p><strong>Attack · 1 AP.</strong> Hit on your explorer’s tile or one edge away. Each point removes 1 current shield, then 1 rune once shield is gone. If damage remains after both run out, take one of their lowest VP artifacts. The defender chooses ties. <strong>Uncover · 2 AP.</strong> Spend matching runes to take a card. The first explorer to uncover an artifact breaks the Gate’s seal. Split 1 point per VP on it between Attack and Base Shield. Choose Use and pay the printed AP once per active artifact per turn.</p>
+ <h3>End turn to harvest</h3><p>Take one matching rune per colored tile under you or sharing an edge. Ignore gaps, diagonals and the Gate. Two red tiles pay two red runes. Gather is separate. Check the preview before ending. Each unspent AP adds one shield, up to two, until your next turn. Free actions leave your action marker in place and work even at 0 AP. Play clockwise. Once every player has taken a turn this round, the last player chooses the order in which creatures act. The explorer with the fewest VP starts the next round. At the table, draw one of the tied explorers’ runes at random. Pass the marker to the starter. If they went last, they take another turn immediately.</p>`],
+ ['Artifacts and combat',`<h3>Uncover an artifact</h3><p>Gather runes from the floor to unlock the vault’s artifacts. Select Uncover and choose a color. Spend 2 AP plus 3, 4, 5, 6 or 8 matching runes to uncover a 1, 2, 3, 4 or 5 VP artifact. Choose any available card. There is one copy of each. Whoever holds it scores its VP.</p><h3>Level up</h3><p>Each artifact leaves a permanent mark on the explorer who uncovers it. Gain one point for each VP printed on the card. Split those points between Attack (max 3) and Base Shield (max 5). Every point in Base Shield also raises Current Shield by 1 immediately. Attack rises immediately too. Apply as many points as fit. At both limits, you still get the full VP and the artifact’s ability. Extra points give no temporary boost. Only card effects can raise a hit above 3. Current Shield can exceed 5. Stealing a card moves its VP but grants no levels.</p><p><strong>Example</strong> · Uncover Shield Bubble for 2 AP and 5 blue runes. Its 3 VP could give you +1 Attack and +2 Base Shield. You also gain 2 Current Shield. The card is still worth 3 VP. Spend another 2 AP to block one hit before your next turn.</p><p>Keep all cards face up. Pay a card’s AP cost to use it once per turn, even the turn you gain it. Passives work automatically. The browser marks used cards for you. Range counts steps including diagonals across gaps. Cancel or Escape stops targeting. Undo or Z rewinds one action before you end your turn.</p><h3>When a hit lands</h3><p>Shield refreshes to base plus passive bonuses at the start of your turn. Each turn, you may use Shield Bubble (2 AP) or Veil Umbrella (1 AP). Until your next turn, you may cancel one hit of your choice, even from a creature. Say “Block” before damage. Passing or forgetting lets the hit stand. You can still block a later hit. You may use only one Block card per turn. Pay again on a later turn to renew it.</p><p> Candy Prison prevents a rival from dealing hits, even on entry. Sonic Key prevents active card use. Both end after the affected player’s next turn. You cannot repeat a pending penalty or copy an empty harvest. An Attack rune helps uncover red artifacts. Damage uses the attack stat. Each damage point removes 1 current shield. At zero shield, each further point costs 1 rune from the largest pile. Break rune ties in red, blue, green, amber, teal, violet order. If damage remains after the last rune, the defender gives up one lowest VP artifact and chooses which one if tied. Stop there. A rival keeps the runes and card. A creature returns them to the vault.</p><p>For example, 3 damage against 1 shield and 1 rune costs the shield, the rune and one artifact. With 2 damage the defender keeps all their cards. The previous owner keeps base upgrades.</p><p>Each rival can be hit only once on your turn, including free hits. You can still share a tile. Creature targets have no hit limit. Nobody is eliminated.</p>`],
+ ['Creatures',`<h3>Who moves the pieces?</h3><p>After everyone takes a turn, the last player chooses the order. Resolve each creature once, including the new guardian. The order is the last player’s advantage. The chase rules decide targets. Nobody spends AP. Skip this phase when the game ends.</p>
+ <h3>When does a guardian arrive?</h3><p>The first explorer to uncover an artifact breaks the Gate’s seal. From then on, add a guardian to the Gate at round end if fewer than three are in play. It arrives wherever the Gate is now. At the table, keep guardian guides 31–35 and familiar guide 36 beside the tracker. Use the guide that matches the creature’s level. Only defeated guardian pawns score VP. Use spare pawns for repeat arrivals. The first four arrivals are levels 1 through 4. All later guardians are level 5. Desummon removes that guardian for good. Keep its arrival counted. New level 5 guardians can still arrive. Each guardian gets a random reward color from the four in play.</p>
  <h3>Summon a familiar</h3><p>With violet in play, uncover Call of Dust, Twin Moths or Violet Wyrm for 2 AP plus the violet cost. Select <strong>Summon now</strong> or use the card from <strong>Use</strong> later. Pay another 2 AP. Choose a touching tile, even diagonally. The card sets HP and attack. Your familiar waits for round end.</p>
  <p>Each player may have one familiar. It stays yours if you lose the card. It never counts toward the guardian limit. Wolf Pack gives it an extra turn immediately. Desummon can remove it. After it leaves, use a summoning card to call it again.</p>
  <h3>Who gets hit?</h3><p>A guardian chases the nearest player. A familiar ignores its owner and chases the nearest rival. Count only paths along connected tiles. Equal distance goes to the most VP, then a random draw. Follow the shortest path up to speed. Familiars take up to 2 steps. Travel by edges. Levels 3 and 5 also take diagonals. Without a path, stay put.</p>
- <p>Stop on the target’s tile and hit once, even when starting there. If a level 4 or 5 guardian did not hit, it hits a random player on a touching tile if possible, even diagonally. The defender may use Block to cancel a hit. Otherwise the player loses shield first, then discards up to two runes, one per excess damage. A player with no runes before the hit returns their lowest VP artifact to the vault if damage gets through. The familiar’s owner gains nothing.</p>
+ <p>Stop on the target’s tile and hit once, even when starting there. If a level 4 or 5 guardian did not hit, it hits a random player on a touching tile if possible, even diagonally. The defender may use Block to cancel a hit. Otherwise each point removes 1 current shield, then 1 rune once shield runs out. If damage remains, lose one lowest VP artifact. The defender breaks ties. Return the runes and artifact to the vault. The familiar’s owner gains nothing.</p>
  <h3>Why fight a creature?</h3><p>The Bronze Golem gains 1 armor when it acts. The next hit against it deals 1 less damage and clears the armor. Earn one rune of the creature’s color for every HP you remove. Deal the final hit to keep the guardian pawn. Count the VP printed on the pawn. Desummon awards no pawn or VP. You cannot hit your own familiar. Rivals can hit it for violet runes and 0 VP.</p>
  <p><strong>Example.</strong> Lyra’s dragon and a new guardian share the Gate. Torren and Lyra are each one step away. Lyra leads in VP, so the guardian attacks her. Her dragon ignores her and attacks Torren.</p>${aidsLink()}${familiarLink()}`]
 
@@ -708,7 +723,7 @@ function lab(){
 }
 async function runLab(){
  let token=++labToken,mode=+$('lmode').value,n=+$('ln').value+2,count=[50,200,500,1200][+$('lcount').value],s=+$('lst').value;
- let conf={mode:g.mode,...(mode===0?{length:cfg.length,value:cfg.value,set:g.set,shuffle:!!cfg.shuffle}:{}),n,seed:+$('lseed').value>>>0,mix:s===1,styles:Array(n).fill(s<2?0:s-1),opt:{order:['last','fixed','back'][+$('lorder').value]}};
+ let conf={mode:g.mode,...(mode===0?{length:cfg.length,value:cfg.value,set:g.set,shuffle:!!cfg.shuffle}:{}),n,seed:+$('lseed').value>>>0,mix:s===1,styles:Array(n).fill(s<2?0:s-1),opt:{order:['last','fixed','rotate'][+$('lorder').value]}};
  let sum={count,wins:Array(n).fill(0),rounds:0,margin:0,limit:0},live=$('live');
  for(let i=0;i<count;i+=10){
   if(token!==labToken||!live.isConnected)return;
