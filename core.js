@@ -48,25 +48,27 @@ const cards=[
  ['Gate Compass',1,'Move to any other tile. You may make a free hit there.'],
  ['Call of Dust',2,'If your familiar is off the board, place it on a touching tile. It has 2 HP and 1 attack.'],
  ['Twin Moths',2,'If your familiar is off the board, place it on a touching tile. It has 3 HP and 2 attack.'],
- ['Desummon',1,'Remove a guardian or familiar within range 2. Gain 2 violet runes. No pawn or VP.'],
+ ['Desummon',1,'Remove a creature with HP within range 2. Gain 2 violet runes. No pawn or VP.'],
  ['Wolf Pack',1,'Your familiar gains 2 HP and takes an extra turn now. It still acts during Gate watch.'],
  ['Violet Wyrm',2,'If your familiar is off the board, place it on a touching tile. It has 5 HP and 3 attack.']
 ].map(([name,ap,text],id)=>({id,name,ap,text,c:Math.floor(id/5),vp:id%5+1}));
 const beasts=[
  ['The Nephalim',3,2,2,1,'It follows tile edges to the nearest reachable player and hits once on that player’s tile.'],
- ['Bronze Golem',4,2,3,1,'Set its armor to 1 each time it acts. Remove the armor on the next hit to absorb 1 damage.'],
+ ['Bronze Golem',4,2,3,1,'It moves along edges. If it reaches an explorer’s tile, it hits once for 3 damage.'],
  ['Void Horror',5,3,3,2,'It can chase players diagonally as well as across edges. It hits once on its target’s tile.'],
  ['Ash Daemon',6,3,4,2,'It moves by edges. If no player shares its tile, it hits a random player on a touching tile.'],
  ['The Fallen',7,4,4,3,'It can move diagonally. If no player shares its tile, it hits a random player on a touching tile.'],
  ['Tide Hydra',8,4,5,3,'It can move diagonally. If no player shares its tile, it bites a random player on a touching tile.'],
  ['Eclipse King',9,5,6,4,'It can move diagonally. If no player shares its tile, it hits a random player on a touching tile.']
 ].map(([name,hp,speed,atk,vp,text],i)=>({name,hp,speed,atk,vp,text,level:i+1}));
+// The Keeper acts and rides tiles like other guardians, but has no health, loot or victory value.
+beasts.push({level:8,name:'Last Keeper',immortal:true,speed:5,atk:6,text:'It can move diagonally. It hits only on its tile. You can’t hit or Desummon it.'});
 const high=[4,5,6,7,10],low=[3,4,5,6,8],std={price:low,cap:3,order:'last',mixColors:true,finish:'instant',pvp:1,limit:18};
 const pos=[9,10,11,15,17,19,22,23,24,25,26,29,31,33,37,38,39],layout=[0,1,2,1,0,3,3,2,-1,3,2,2,1,0,3,0,1];
 const spaces=Array.from({length:49},(_,i)=>i),x=i=>i%7,y=i=>Math.floor(i/7),dist=(a,b)=>Math.max(Math.abs(x(a)-x(b)),Math.abs(y(a)-y(b))),taxi=(a,b)=>Math.abs(x(a)-x(b))+Math.abs(y(a)-y(b)),touch=spaces.map(a=>spaces.filter(b=>dist(a,b)===1)),near=spaces.map(a=>spaces.filter(b=>taxi(a,b)===1)),coord=a=>'ABCDEFG'[x(a)]+(y(a)+1);
 function rand(g){g.seed=(Math.imul(1664525,g.seed)+1013904223)>>>0;return g.seed/4294967296}
 function pick(g,list){return list[Math.floor(rand(g)*list.length)]}
-const guardianVP=p=>(p.trophies||0)+(p.guardians||[]).reduce((sum,level)=>sum+beasts[level-1].vp,0);
+const guardianVP=p=>(p.trophies||0)+(p.guardians||[]).reduce((sum,level)=>sum+(beasts[level-1].vp??0),0);
 const zero=()=>[0,0,0,0,0,0],total=a=>a.reduce((s,n)=>s+n,0),score=p=>guardianVP(p)+p.spires*2+p.cards.reduce((s,id)=>s+cards[id].vp,0),has=(p,id)=>p.cards.includes(id),atk=p=>p.power+Number(has(p,0)&&!p.hits),def=p=>p.wall+Number(has(p,5)),cur=g=>g.ps[g.turn],price=(g,id)=>g.opt.price[id%5];
 // Inventory is the source of truth. Removing a card immediately reopens that market slot.
 function owner(g,id){return g.ps.find(p=>has(p,id))}
@@ -87,11 +89,16 @@ function startTimer(g){if(g.seconds)g.turnDeadline=Date.now()+g.seconds*1000}
 function reaches(g,vp){const target=goal(g);return target!==null&&vp>=target}
 function place(g,i){return g.grid[i]===6?'the Gate':coord(i)}
 function locationOf(g,i){return g.grid[i]===6?'on the Gate':'at '+coord(i)}
-function create({mode=0,starter=0,length,value,seconds=0,seats,n=4,set=modes[mode].set,seed=1,opt={},record=true,names=[],shuffle=false,roster,extra}={}){
+function create({trial=null,mode=0,starter=0,length,value,seconds=0,seats,n=4,set=modes[mode].set,seed=1,opt={},record=true,names=[],shuffle=false,roster,extra}={}){
  if(roster)set=floorChoice({mode,n,roster,extra,set}).set;
  const format=mode===0?(Object.hasOwn(lengths,length)?length:'vp'):null;
  const amount=format?(Number.isSafeInteger(value)&&value>0?value:lengths[format].value):null;
  const g={mode,n,length:format,manual:seats?.map(s=>s===0),value:amount,seconds,goal:format?(format==='vp'?amount:null):modes[mode].goal,set:[...set],seed:seed>>>0,original:seed>>>0,opt:{...std,...opt},round:1,turn:0,first:0,step:0,ps:[],ms:[],hasDeepGuardians:true,wave:0,lastId:9,grid:Array(49).fill(-1),log:record?[]:null,open:false,end:false,winners:[],extra:0,metrics:{buys:0,kills:0,raids:0,stolen:0,uses:0,slides:0,hits:0}};
+ if(mode===0&&trial){
+  g.trial={slide:!!trial.slide,familiar:!!trial.familiar,artifacts:!!trial.artifacts,price:!!trial.price};
+  if(g.trial.price)g.opt.price=[3,4,5,6,7];
+  g.stats=Array.from({length:n},()=>({slides:0,lateSlides:0,found:[],uses:{},summons:0,petHits:0,fed:0}));
+ }
  if(format)g.opt.limit=format==='rounds'?amount:opt.limit??null;
  if(format==='time')g.deadline=Date.now()+amount*60000;
  let legend=[...set];if(g.opt.mixColors)for(let i=3;i>0;i--){let j=Math.floor(rand(g)*(i+1));[legend[i],legend[j]]=[legend[j],legend[i]]}const seq=layout.map(c=>c<0?6:legend[c]);
@@ -154,20 +161,36 @@ function damage(g,from,p,d,actor=from?.name,spend,selected){
  }
  if(g.log)log(g,actor+' hit '+p.name+' · '+(parts.join(' · ')||'nothing to lose')+'.',p.id)
 }
-function targets(g,p){return (p.ice||g.round<=(g.opt.peace||0))?[]:g.ms.filter(m=>m.owner!==p.id).concat(g.ps.filter(q=>q!==p&&g.raided.filter(i=>i===q.id).length<g.opt.pvp))}
+function targets(g,p){return (p.ice||g.round<=(g.opt.peace||0))?[]:g.ms.filter(m=>!m.immortal&&m.owner!==p.id).concat(g.ps.filter(q=>q!==p&&g.raided.filter(i=>i===q.id).length<g.opt.pvp))}
 function remove(g,m){g.ms.splice(g.ms.indexOf(m),1)}
 function hit(g,p,q,mult=1,bonus=0){
  let d=atk(p)*mult+bonus;p.hits++;g.metrics.hits++;
  if(q.id<10){g.raided.push(q.id);g.metrics.raids++;damage(g,p,q,d);return}
- if(q.armor){d=Math.max(0,d-1);q.armor=0;if(!d){log(g,q.name+' lost its armor. Hit again to damage it.',p.id);return}}
- let n=Math.min(q.hp,d);q.hp-=n;p.r[q.color]+=n;
- if(!q.hp){remove(g,q);if(q.owner<0){(p.guardians??=[]).push(q.level);}g.metrics.kills++;log(g,p.name+' defeated '+q.name+' • +'+q.vp+' VP, +'+n+' '+runeNames[q.color]+(n===1?' rune.':' runes.'),p.id)}
- else log(g,p.name+' hit '+q.name+' • +'+n+' '+runeNames[q.color]+(n===1?' rune.':' runes.'),p.id)
+ const n=Math.min(q.hp,d),reward=q.owner<0||!g.trial?.familiar;
+ q.hp-=n;
+ if(reward){
+  p.r[q.color]+=n;
+  if(q.owner>=0&&g.stats)g.stats[q.owner].fed+=n
+ }
+ const loot=reward?'+'+n+' '+runeNames[q.color]+(n===1?' rune':' runes'):'no rune reward';
+ if(!q.hp){
+  remove(g,q);if(q.owner<0)(p.guardians??=[]).push(q.level);
+  g.metrics.kills++;
+  log(g,p.name+' defeated '+q.name+' • '+(q.vp?'+'+q.vp+' VP, ':'')+loot+'.',p.id)
+ }else log(g,p.name+' hit '+q.name+' • '+n+' damage, '+loot+'.',p.id)
 }
 function gateAt(g){return g.grid.indexOf(6)}
 function spawn(g,l,at=gateAt(g),owner=-1,hp=0,attack=0){
+ if(owner<0&&beasts[l-1].immortal){
+  const keeper=g.ms.find(m=>m.immortal);
+  if(keeper)return keeper;
+  const m={...beasts[l-1],at,owner,id:++g.lastId};
+  g.ms.unshift(m);
+  log(g,'The Last Keeper rises '+locationOf(g,at)+'. It stays for the rest of the game. It can only hit on its tile.');
+  return m
+ }
  let m=owner<0?{...beasts[l-1],color:pick(g,g.set)}:{name:g.ps[owner].name+'’s familiar',hp,speed:2,atk:attack,vp:0,color:5,level:0};
- Object.assign(m,{at,owner,id:++g.lastId,armor:0});g.ms.unshift(m);log(g,m.name+' appeared '+locationOf(g,at)+'. '+m.hp+' HP, '+m.atk+' attack. '+(owner<0?'Players':'Rivals')+' earn 1 '+runeNames[m.color]+' rune per HP removed.');return m
+ Object.assign(m,{at,owner,id:++g.lastId});g.ms.unshift(m);log(g,m.name+' appeared '+locationOf(g,at)+'. '+m.hp+' HP, '+m.atk+' attack. '+(owner>=0&&g.trial?.familiar?'Rivals earn no runes for hitting it.':(owner<0?'Players':'Rivals')+' earn 1 '+runeNames[m.color]+' rune per HP removed.'));return m
 }
 // Describe legal targets without consuming a random draw. Gate watch uses
 // this same search to explain each creature's current route.
@@ -192,15 +215,15 @@ function stalk(g,m){
    const why=chase.choices.length>1?' A random draw broke the tie.':chase.byVP?' Higher VP broke the distance tie.':'';
    log(g,m.name+motion+'.'+why)
   }
-  if(m.at===q.at){damage(g,null,q,m.atk,m.name);return}
+  if(m.at===q.at){if(g.stats&&m.owner>=0)g.stats[m.owner].petHits++;damage(g,null,q,m.atk,m.name);return}
  }else if(g.log)log(g,m.name+' stayed '+locationOf(g,m.at)+'. No path to '+(m.owner<0?'a player.':'a rival.'));
- if(m.level>=4){let nearby=g.ps.filter(p=>dist(p.at,m.at)<=1);if(nearby.length)damage(g,null,pick(g,nearby),m.atk,m.name)}
+ if(m.level>=4&&!m.immortal){let nearby=g.ps.filter(p=>dist(p.at,m.at)<=1);if(nearby.length)damage(g,null,pick(g,nearby),m.atk,m.name)}
 }
 // Read-only. The tracker records the highest arrival, even after a defeat or Desummon.
 function gatePlan(g){
  const active=g.ms.filter(m=>m.owner<0);
  if(!g.open)return {};
- if(g.wave<7){
+ if(g.wave<8){
   const leaving=active.length>=3?active.reduce((a,b)=>a.level<=b.level?a:b):null;
   return {next:beasts[g.wave],leaving};
  }
@@ -218,7 +241,7 @@ function phase(g){
    remove(g,leaving);
    log(g,leaving.name+' retreats to make room for '+next.name+'. No one scores VP.');
   }
-  g.wave=Math.min(7,g.wave+1);
+  g.wave=Math.min(8,g.wave+1);
   spawn(g,next.level);
  }
  g.remaining=g.ms.map(m=>m.id);
@@ -240,7 +263,7 @@ function runWatch(g,next){
   const id=next??g.remaining[0];next=null;
   g.remaining.splice(g.remaining.indexOf(id),1);
   const m=g.ms.find(v=>v.id===id);
-  m.armor=Number(m.level===2);stalk(g,m);
+  stalk(g,m);
   if(g.pending)return
  }
  delete g.remaining;nextRound(g)
@@ -290,20 +313,29 @@ function nextRound(g){
 function moveTile(g,src,to){g.grid[to]=g.grid[src];g.grid[src]=-1;for(let q of g.ps.concat(g.ms))if(q.at===src)q.at=to;g.metrics.slides++}
 // All tiles slide, so a stranded player can reconnect without a special Move.
 function walks(g,a){return touch[a].filter(b=>g.grid[b]>=0)}
+// Preview the post-slide harvest, including any rider and Sprout bonus.
+function slideHarvest(g,p,src,to){
+ const grid=g.grid.slice();grid[to]=grid[src];grid[src]=-1;
+ return harvest({...g,grid},p,p.at===src?to:p.at)
+}
+function useCost(g,id){
+ const ap=cards[id].ap;
+ return g.trial?.artifacts&&!g.used.length&&ap?ap-1:ap
+}
 function options(g){
  if(g.end||g.pending)return [];
  const p=cur(g),a=p.at,c=g.grid[a],list=[],enemies=targets(g,p),own=g.ms.find(m=>m.owner===p.id);
  const push=(k,cost,x={})=>{if(cost<=g.ap)list.push({k,cost,...x})};
  function enter(to,cost,id){const there=enemies.filter(t=>t.at===to);for(let q of [...there,null])push(id==null?'walk':'use',cost,{to,id,target:q?.id})}
  for(let b of walks(g,a))enter(b,has(p,20)&&!g.walk?0:1);
- for(let b of near[a])if(g.grid[b]<0)push('slide',g.mode===1&&!g.slide?0:1,{to:b});
+ for(let b of near[a])if(g.grid[b]<0)push('slide',(g.mode===1||g.trial?.slide)&&!g.slide?0:1,{to:b});
  for(let q of enemies)if(taxi(q.at,a)<=1)push('hit',1,{to:q.at,target:q.id});
  if(c<6&&!g.focus)push('focus',1,{c});
  if(!g.trade)for(let src of g.set)if(p.r[src]>=2)for(let b of g.set)if(src!==b)push('trade',1,{src,c:b});
  if(g.mode===2&&c<6&&p.spires<2&&g.set.every(i=>p.r[i]))push('build',2);
  for(let art of cards)if(canBuy(g,p,art))push('buy',2,{id:art.id});
  if(!p.mute)for(let id of p.cards){
-  const cost=cards[id].ap;if(!cost||cost>g.ap||g.used.includes(id))continue;
+  const cost=useCost(g,id);if(!cards[id].ap||cost>g.ap||g.used.includes(id))continue;
   const use=(o={})=>push('use',cost,{id,...o});
   if(id<5){for(let q of enemies)if(dist(q.at,a)<=[0,1,2,1,7][id]&&(id!==1||q.at!==a))use({target:q.id,to:q.at})}
   if(id===6||((id===7||id===12)&&!p.ward&&!g.used.some(k=>k===7||k===12))||(id===8&&c<6)||(id===28&&own))use();
@@ -313,7 +345,7 @@ function options(g){
   if(id===21)for(let src of spaces)if(g.grid[src]>=0)for(let b of near[src])if(g.grid[b]===-1)use({src,to:b});
   if(id>=22&&id<=24)for(let b of spaces){if(g.grid[b]<0||b===a)continue;if(id===22&&(dist(a,b)!==2||Math.abs(x(a)-x(b))===1||Math.abs(y(a)-y(b))===1||g.grid[(a+b)/2]!==-1))continue;if(id===23&&dist(a,b)>2)continue;enter(b,cost,id)}
   if([25,26,29].includes(id)&&!own)for(let b of touch[a])if(g.grid[b]>=0)use({to:b});
-  if(id===27)for(let q of g.ms)if(dist(q.at,a)<=2)use({to:q.at,target:q.id});
+  if(id===27)for(let q of g.ms)if(!q.immortal&&dist(q.at,a)<=2)use({to:q.at,target:q.id});
  }
  push('end',0);return list
 }
@@ -330,8 +362,19 @@ function apply(g,o){
  if(g.end||g.pending)return false;
  if(turnExpired(g)){log(g,cur(g).name+' ran out of time. Harvest and shield resolve automatically.');return endTurn(g)}
  let p=cur(g),a=p.at,{k,cost,id,target,to,c,src}=o,q=target==null?null:target<10?g.ps[target]:g.ms.find(m=>m.id===target);
+ if(q?.immortal)return false;
  if(k==='end')return endTurn(g);
  if(k==='buy'&&(g.end||g.ap<2||!canBuy(g,p,cards[id])))return false;
+ if(k==='use'&&(!cards[id]?.ap||g.used.includes(id)||cost!==useCost(g,id)||cost>g.ap))return false;
+ if(g.stats){
+  const stats=g.stats[p.id];
+  if(k==='slide'||k==='use'&&id===21){stats.slides++;if(g.round>2)stats.lateSlides++}
+  if(k==='buy')stats.found.push({id,won:reaches(g,score(p)+cards[id].vp)});
+  if(k==='use'){
+   stats.uses[id]=(stats.uses[id]||0)+1;
+   if([25,26,29].includes(id))stats.summons++;
+  }
+ }
  g.ap-=cost;
  if(k==='walk'||k==='use'&&id>=22&&id<=24){p.at=to;g.visited.push(to);if(k==='walk')g.walk=true;log(g,p.name+' moved to '+place(g,to)+'.',p.id);if(q)hit(g,p,q)}
  if(k==='slide'){moveTile(g,a,to);g.visited.push(to);if(g.mode===1&&!g.slide&&g.grid[to]<6)p.r[g.grid[to]]++;g.slide=true;log(g,p.name+(g.grid[to]===6?' slid the Gate to ':' slid to ')+coord(to)+'.',p.id)}
@@ -357,7 +400,12 @@ function apply(g,o){
   if(id===19)for(let z of g.ps)if(z!==p){let n=Math.min(2,z.r[c]);p.r[c]+=n;z.r[c]-=n}
   if(id===21){moveTile(g,src,to);log(g,p.name+' slid '+(g.grid[to]===6?'the Gate from ':'')+coord(src)+' to '+coord(to)+' with Long Arms.',p.id)}
   if([25,26,29].includes(id))spawn(g,0,to,p.id,id===25?2:id===26?3:5,id===25?1:id===26?2:3);
-  if(id===27){remove(g,q);p.r[5]+=2;log(g,p.name+' removed '+q.name+' · +2 violet runes, no VP.',p.id)}
+  if(id===27){
+   const reward=q.owner<0||!g.trial?.familiar;
+   remove(g,q);
+   if(reward){p.r[5]+=2;if(g.stats&&q.owner>=0&&q.owner!==p.id)g.stats[q.owner].fed+=2}
+   log(g,p.name+' removed '+q.name+(reward?' · +2 violet runes, no VP.':' · No runes or VP.'),p.id)
+  }
   if(id===28){let m=g.ms.find(t=>t.owner===p.id);m.hp+=2;stalk(g,m)}
  }
  if(!g.pending)check(g)
@@ -383,19 +431,19 @@ function bot(g,style=0,list=options(g)){
   if(k==='focus')v=supply(c)*farm;
   if(k==='trade')v=g.ap>=3&&r[c]+1>=g.opt.price[0]&&r[src]<=2&&r[c]>=2?3.5:0;
   if(k==='walk'||k==='slide'||k==='use'&&id>=22&&id<=24){
-   let t;if(k==='slide'){let old=g.grid[a];g.grid[to]=old;g.grid[a]=-1;t=harvest(g,p,to);g.grid[to]=-1;g.grid[a]=old}else t=harvest(g,p,to);
+   let t;if(k==='slide')t=slideHarvest(g,p,a,to);else t=harvest(g,p,to);
    v=(income(t)-here)*1.55*farm+(cost===0?.85:0);
-   if(k==='slide'&&cost===0&&g.grid[a]<6)v+=2.8;
+   if(k==='slide'&&g.mode===1&&cost===0&&g.grid[a]<6)v+=2.8;
    if(g.visited.includes(to))v-=3;
-   if(!p.ice&&g.ap>cost&&g.ms.some(m=>m.owner!==p.id&&taxi(m.at,to)<=1&&taxi(m.at,a)>1))v+=3.8*hunt;
+   if(!p.ice&&g.ap>cost&&g.ms.some(m=>!m.immortal&&m.owner!==p.id&&taxi(m.at,to)<=1&&taxi(m.at,a)>1))v+=3.8*hunt;
    if(k!=='slide'&&!g.focus&&g.grid[to]!==6&&g.grid[a]===6)v+=1.2;
    if(g.grid[to]<6&&g.grid[to]>=0&&p.r[g.grid[to]]===2&&!g.focus&&g.ap>=4)v+=2.5
   }
   if(k==='hit'||(k==='use'&&id<5)||target!=null&&(k==='walk'||(k==='use'&&id>=22&&id<=24))){
    let d=k==='use'&&id<5?(id>=3?strength*2:strength+1):strength;
    if(target>=10){
-    let m=g.ms.find(t=>t.id===target);d=Math.max(0,Math.min(d-m.armor,m.hp));let kill=d>=m.hp;
-    v=Math.max(-.35,v*.3)+(d*2.1+(kill?m.vp*5+1:0))*hunt/costFix(cost);
+    let m=g.ms.find(t=>t.id===target);d=Math.max(0,Math.min(d,m.hp));let kill=d>=m.hp;
+    v=m.owner>=0&&g.trial?.familiar?v+((kill?1:.25)*m.atk)/costFix(cost):Math.max(-.35,v*.3)+(d*2.1+(kill?m.vp*5+1:0))*hunt/costFix(cost);
     if(kill&&m.vp>=need)v=300;
     if(!kill&&m.hp>d+(g.ap-cost)*p.power&&g.ap===1)v*=.5
    }else{
@@ -414,7 +462,7 @@ function bot(g,style=0,list=options(g)){
    if(id===19)v=g.ps.reduce((s,q)=>s+(q===p?0:Math.min(2,q.r[c])),0)*2;
    if(id===21)v=taxi(a,to)===1&&taxi(a,src)>1&&a!==src?2.4:0;
    if([25,26,29].includes(id))v=g.ps.some(q=>q.id!==p.id&&q.at===to)?2.7*loot:1.25;
-   if(id===27)v=1.6;if(id===28)v=2.5;
+   if(id===27){const q=g.ms.find(m=>m.id===target);v=q.owner>=0&&g.trial?.familiar?(q.owner===p.id?-1:q.atk*.75):1.6;}if(id===28)v=2.5;
   }
   v+=rand(g)*.64;
   if(v>best){best=v;ans=o}
@@ -449,7 +497,7 @@ function batch(cfg,count,start=0){
  }
  return res
 }
-return {suits,runeNames,colors,modes,pawnFamilies,floorChoice,lengths,goal,gameExpired,lastRound,turnExpired,startTimer,closeWatch,losses,reaches,place,locationOf,resolve,cards,beasts,high,low,std,pos,layout,spaces,near,touch,coord,taxi,dist,zero,total,score,guardianVP,has,atk,def,cur,price,owner,uniqueCards,canBuy,advances,gateAt,gatePlan,walks,create,harvest,report,spawn,pursuit,options,apply,styles,bot,play,batch}
+return {suits,runeNames,colors,modes,pawnFamilies,floorChoice,useCost,slideHarvest,lengths,goal,gameExpired,lastRound,turnExpired,startTimer,closeWatch,losses,reaches,place,locationOf,resolve,cards,beasts,high,low,std,pos,layout,spaces,near,touch,coord,taxi,dist,zero,total,score,guardianVP,has,atk,def,cur,price,owner,uniqueCards,canBuy,advances,gateAt,gatePlan,walks,create,harvest,report,spawn,pursuit,options,apply,styles,bot,play,batch}
 })();
 if(typeof module!=='undefined')module.exports=Game;
 

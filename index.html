@@ -355,12 +355,38 @@ a:focus-visible{outline:2px solid var(--gold);outline-offset:4px}nav{white-space
  .guardian-values{display:grid;grid-template-columns:1fr 1fr;font-size:12px;gap:2px 4px}
  .guardian-guide span{min-width:0}
 }
-</style></head><body><div id="scene"></div>
+</style><style>
+.cell:has(.slide-yield) .slide-target{margin-bottom:21%}
+.cell:has(.slide-yield) .slide-target svg{width:5.5cqw;height:5.5cqw}
+.slide-yield{display:flex;position:absolute;pointer-events:none;left:4%;right:4%;height:26%;bottom:6%;align-items:center;justify-content:center;gap:1px;z-index:3;color:white;background:#031725bd;border-radius:4px;font-size:2cqw}
+.slide-yield img{width:2.28cqw;max-width:23%;max-height:98%;object-fit:contain;flex:0 1 auto;min-width:0}
+nav button.testing,nav button.testing svg,.test-results{color:#86ebdc}
+nav button.testing{box-shadow:0 2px #59dcc4}
+.test-summary,.test-line,.trial-list,.test-banner{border:1px solid #417173;border-radius:11px;overflow:hidden;background:#061b25}
+.test-summary,.test-line{padding:14px;line-height:1.45}
+.test-summary strong,.trial-list strong,.test-banner strong{color:#f2d394}
+.test-summary div,.test-line>div{font-size:.92em;margin-top:6px}
+.test-line>div{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.test-line span{text-align:right;max-width:63%}
+.test-line small,.trial-list small{color:#c5d6dc}
+.test-banner{padding:17px;background-position:right 39%;background-size:cover}
+.test-banner strong{font-size:1.25em}
+.test-banner small{display:block;max-width:73%;margin-top:5px}
+.trial-list label{display:flex;flex-direction:row;align-items:center;gap:14px;padding:12px 16px;cursor:pointer}
+.trial-list label+label{border-top:1px solid #375460}
+.trial-list label:has(input:checked){background:linear-gradient(90deg,#124447,#0b212d)}
+.trial-list label input{width:19px;height:19px;accent-color:#79e6cd;flex:none;margin:0}
+.trial-list small{display:block;font-size:.92em;margin-top:3px;line-height:1.38}
+#launch-test{text-align:center;text-decoration:none}
+.test-grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+#test-note,#copy-text{font:inherit;padding:10px;border-radius:8px;color:white;background:#061b25;border:1px solid #488383;resize:vertical}
+</style>
+</head><body><div id="scene"></div>
 <header class="row"><div class="flex" id="brand"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="32" cy="32" r="22"/><circle cx="32" cy="32" r="15"/><path d="M32 1 40 25 63 32 40 39 32 63 24 39 1 32 24 25Z" fill="#0b2430"/><path d="m32 10 4 19 17 3-17 3-4 19-4-19-17-3 17-3Z" fill="currentColor"/><path d="m11 11 9 4-5 5Zm42 0-4 9-5-5ZM11 53l4-9 5 5Zm42 0-9-4 5-5Z" fill="currentColor"/><circle cx="32" cy="32" r="4" fill="#142730"/></svg><h1 id="title">Nephalim Gate</h1></div><nav class="flex" id="nav"></nav></header>
 <main><aside id="left" class="stack"><section class="panel" id="roster"></section><section class="panel" id="gate"></section></aside>
 <section id="arena"><div id="round" class="mid"></div><div id="frame"><i class="corner"></i><i class="corner"></i><i class="corner"></i><i class="corner"></i><div id="coords" aria-hidden="true"></div><div id="grid" role="group" aria-label="Sliding board, columns A through G and rows 1 through 7"></div></div><div id="hint" class="mid"><span class="hint-icon" aria-hidden="true">i</span><span id="hint-text" role="status"></span><button id="hint-cancel" onclick="pickAction('walk')" hidden>Cancel</button></div></section>
 <section class="panel" id="right"></section></main>
 <dialog id="dialog"><div id="dhead" class="row"><h2 id="dtitle"></h2><span id="dialog-clock"></span><button aria-label="Close" id="close" onclick="dismiss()"></button></div><div id="dcontent"></div></dialog>
-<script src="core.js?v=guardians7"></script>
-<script src="game.js?v=guardians7"></script>
+<script src="core.js?v=playtest1"></script>
+<script src="game.js?v=playtest1"></script>
 </body></html>
